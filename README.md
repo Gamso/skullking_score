@@ -188,7 +188,7 @@ The instrumented-tests job can be turned off by setting the repository variable 
 ## Releasing
 
 1. Set the default `versionName` / `versionCode` in [`app/build.gradle.kts`](app/build.gradle.kts)
-   (`versionCode = major * 10000 + minor * 100 + patch`): they are used by local builds, the CI overrides them from
+   (`versionCode = major * 1000000 + minor * 10000 + patch * 100 + 99`): they are used by local builds, the CI overrides them from
    the tag
 2. Merge into `main`, then tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
 
