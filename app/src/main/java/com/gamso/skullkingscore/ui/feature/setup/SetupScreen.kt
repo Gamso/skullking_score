@@ -65,8 +65,10 @@ import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
 import com.gamso.skullkingscore.core.DeckRules
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.domain.model.Player
+import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.repository.PlayerRepository
 import com.gamso.skullkingscore.domain.repository.SavedSetup
@@ -81,6 +83,7 @@ import com.gamso.skullkingscore.ui.components.enumByName
 import com.gamso.skullkingscore.ui.descriptionRes
 import com.gamso.skullkingscore.ui.labelRes
 import com.gamso.skullkingscore.ui.normalizeForSearch
+import com.gamso.skullkingscore.ui.rulesSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.random.Random
@@ -103,6 +106,10 @@ data class SetupUiState(
     val firstDealerSeat: Int = 0,
     /** The game is being created: the start button is disabled. */
     val starting: Boolean = false,
+    /** The sets of custom rules saved in the settings. */
+    val ruleSets: List<CustomRuleSet> = emptyList(),
+    /** The set of custom rules chosen, `null` for the official rules. */
+    val rules: CustomRuleSet? = null,
 ) {
     /** Cards actually used: some are removed with 2 players. */
     val effectiveCards: Set<ExpansionCard>
@@ -126,6 +133,7 @@ internal data class SetupInput(
     val expansionEnabled: Boolean = false,
     val chosenCards: Set<ExpansionCard> = emptySet(),
     val firstDealerSeat: Int = 0,
+    val rulesId: String? = null,
 )
 
 private const val KEY_PLAYERS = "setup.players"
@@ -133,6 +141,7 @@ private const val KEY_MODE = "setup.mode"
 private const val KEY_EXPANSION = "setup.expansion"
 private const val KEY_CARDS = "setup.cards"
 private const val KEY_DEALER = "setup.dealer"
+private const val KEY_RULES = "setup.rules"
 
 /** Copies [input] to the saved state in Bundle-compatible types: ids as a LongArray, enums as their names. */
 internal fun SavedStateHandle.saveSetupInput(input: SetupInput) {
@@ -141,6 +150,7 @@ internal fun SavedStateHandle.saveSetupInput(input: SetupInput) {
     this[KEY_EXPANSION] = input.expansionEnabled
     this[KEY_CARDS] = ArrayList(input.chosenCards.map { it.name })
     this[KEY_DEALER] = input.firstDealerSeat
+    this[KEY_RULES] = input.rulesId
 }
 
 /** The input saved by [saveSetupInput], or null when nothing was saved yet. */
@@ -152,6 +162,7 @@ internal fun SavedStateHandle.restoreSetupInput(): SetupInput? {
         expansionEnabled = get<Boolean>(KEY_EXPANSION) ?: false,
         chosenCards = get<List<String>>(KEY_CARDS).orEmpty().mapNotNull { enumByName<ExpansionCard>(it) }.toSet(),
         firstDealerSeat = get<Int>(KEY_DEALER) ?: 0,
+        rulesId = get<String>(KEY_RULES),
     )
 }
 
@@ -172,6 +183,7 @@ class SetupViewModel @Inject constructor(
                     mode = it.mode,
                     expansionEnabled = it.expansionEnabled,
                     chosenCards = it.cards,
+                    rulesId = it.rulesId,
                 )
             } ?: SetupInput(),
     )
@@ -187,7 +199,12 @@ class SetupViewModel @Inject constructor(
         viewModelScope.launch { input.collect { savedStateHandle.saveSetupInput(it) } }
     }
 
-    val state: StateFlow<SetupUiState> = combine(players.observePlayers(), input, starting) { all, input, starting ->
+    val state: StateFlow<SetupUiState> = combine(
+        players.observePlayers(),
+        input,
+        starting,
+        settings.settings,
+    ) { all, input, starting, settings ->
         val active = all.filter { !it.archived }
         val byId = active.associateBy { it.id }
         val selected = input.selectedIds.mapNotNull { byId[it] }
@@ -199,6 +216,9 @@ class SetupViewModel @Inject constructor(
             chosenCards = input.chosenCards,
             firstDealerSeat = input.firstDealerSeat.coerceIn(0, maxOf(selected.size - 1, 0)),
             starting = starting,
+            ruleSets = settings.ruleSets,
+            // A set deleted since it was chosen falls back to the official rules.
+            rules = settings.ruleSets.firstOrNull { it.id == input.rulesId },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
 
@@ -242,6 +262,9 @@ class SetupViewModel @Inject constructor(
 
     fun setMode(mode: ScoringMode) = input.update { it.copy(mode = mode) }
 
+    /** [rulesId] `null` for the official rules. */
+    fun setRules(rulesId: String?) = input.update { it.copy(rulesId = rulesId) }
+
     fun setExpansionEnabled(enabled: Boolean) = input.update {
         // First activation: all cards are offered, to be unchecked one by one.
         it.copy(
@@ -265,6 +288,7 @@ class SetupViewModel @Inject constructor(
                     mode = current.mode,
                     expansionEnabled = chosen.expansionEnabled,
                     cards = chosen.chosenCards,
+                    rulesId = current.rules?.id,
                 ),
             )
         }
@@ -276,6 +300,9 @@ class SetupViewModel @Inject constructor(
                     mode = current.mode,
                     expansionCards = current.effectiveCards,
                     firstDealerSeat = current.firstDealerSeat,
+                    // A copy of the rules: editing the set later does not change this game.
+                    rules = current.rules?.rules ?: HouseRules.OFFICIAL,
+                    rulesName = current.rules?.name,
                 )
                 created = true
                 onCreated(id)
@@ -450,6 +477,9 @@ fun SetupScreen(onBack: () -> Unit, onGameCreated: (Long) -> Unit, viewModel: Se
                     }
                 }
             }
+
+            item { SectionTitle(stringResource(R.string.setup_rules)) }
+            item { RulesChoice(state, onChoose = viewModel::setRules) }
 
             item { SectionTitle(stringResource(R.string.setup_expansion)) }
             item {
@@ -629,6 +659,50 @@ private fun ChooseDealerButton(players: List<Player>, onChoose: (Player) -> Unit
                         onChoose(player)
                     },
                 )
+            }
+        }
+    }
+}
+
+/** The official rules, or one of the sets of custom rules saved in the settings, with what it turns off. */
+@Composable
+private fun RulesChoice(state: SetupUiState, onChoose: (String?) -> Unit) {
+    Column {
+        RulesOption(
+            title = stringResource(R.string.rules_official),
+            summary = null,
+            selected = state.rules == null,
+            onClick = { onChoose(null) },
+        )
+        state.ruleSets.forEach { set ->
+            RulesOption(
+                title = set.name,
+                summary = rulesSummary(set.rules, state.mode),
+                selected = state.rules?.id == set.id,
+                onClick = { onChoose(set.id) },
+            )
+        }
+        if (state.ruleSets.isEmpty()) {
+            Text(
+                stringResource(R.string.setup_rules_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RulesOption(title: String, summary: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Column {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            summary?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

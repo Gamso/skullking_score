@@ -74,6 +74,7 @@ import com.gamso.skullkingscore.domain.stats.PlayerCountFilter
 import com.gamso.skullkingscore.domain.stats.PlayerStats
 import com.gamso.skullkingscore.domain.stats.RoundRecord
 import com.gamso.skullkingscore.domain.stats.RoundSize
+import com.gamso.skullkingscore.domain.stats.RulesFilter
 import com.gamso.skullkingscore.domain.stats.StatsCalculator
 import com.gamso.skullkingscore.domain.stats.StatsFilter
 import com.gamso.skullkingscore.domain.stats.StatsOverview
@@ -125,12 +126,15 @@ data class StatsUiState(
     val cards: CardStats? = null,
     val expansion: ExpansionComparison? = null,
     val players: List<Player> = emptyList(),
+    /** The games counted were not all played with the same rules: their points are not computed the same way. */
+    val mixedRules: Boolean = false,
 )
 
 private const val KEY_STATS_MODE = "stats.mode"
 private const val KEY_STATS_PLAYER_COUNT = "stats.playerCount"
 private const val KEY_STATS_EXPANSION = "stats.expansion"
 private const val KEY_STATS_PRESENT = "stats.present"
+private const val KEY_STATS_RULES = "stats.rules"
 
 /** Copies [filter] to the saved state in Bundle-compatible types: enums as their names, ids as a LongArray. */
 internal fun SavedStateHandle.saveStatsFilter(filter: StatsFilter) {
@@ -138,6 +142,7 @@ internal fun SavedStateHandle.saveStatsFilter(filter: StatsFilter) {
     this[KEY_STATS_PLAYER_COUNT] = filter.playerCount.name
     this[KEY_STATS_EXPANSION] = filter.expansion.name
     this[KEY_STATS_PRESENT] = filter.presentPlayerIds.toLongArray()
+    this[KEY_STATS_RULES] = filter.rules.name
 }
 
 /** The filter saved by [saveStatsFilter], or null when nothing was saved yet. */
@@ -148,6 +153,7 @@ internal fun SavedStateHandle.restoreStatsFilter(): StatsFilter? {
         playerCount = enumByName<PlayerCountFilter>(get<String>(KEY_STATS_PLAYER_COUNT)) ?: PlayerCountFilter.ALL,
         expansion = enumByName<ExpansionFilter>(get<String>(KEY_STATS_EXPANSION)) ?: ExpansionFilter.ALL,
         presentPlayerIds = get<LongArray>(KEY_STATS_PRESENT)?.toSet().orEmpty(),
+        rules = enumByName<RulesFilter>(get<String>(KEY_STATS_RULES)) ?: RulesFilter.ALL,
     )
 }
 
@@ -188,6 +194,7 @@ class StatsViewModel @Inject constructor(
             cards = CardStatsCalculator.compute(scored),
             expansion = CardStatsCalculator.expansionComparison(allExpansions),
             players = players.filter { !it.archived },
+            mixedRules = StatsCalculator.mixesRules(scored),
         )
     }
         .flowOn(Dispatchers.Default)
@@ -227,6 +234,8 @@ class StatsViewModel @Inject constructor(
     fun setPlayerCount(value: PlayerCountFilter) = filter.update { it.copy(playerCount = value) }
 
     fun setExpansion(value: ExpansionFilter) = filter.update { it.copy(expansion = value) }
+
+    fun setRules(value: RulesFilter) = filter.update { it.copy(rules = value) }
 
     fun togglePresent(player: Player) = filter.update {
         val ids = if (player.id in
@@ -357,6 +366,7 @@ private fun StatsFilters(
     var open by rememberSaveable { mutableStateOf(false) }
     val active = (if (state.filter.playerCount != PlayerCountFilter.ALL) 1 else 0) +
         (if (state.filter.expansion != ExpansionFilter.ALL) 1 else 0) +
+        (if (state.filter.rules != RulesFilter.ALL) 1 else 0) +
         state.filter.presentPlayerIds.size
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -411,6 +421,13 @@ private fun StatsFilters(
             // Head-to-head compares two players: it only makes sense on the players tab.
             if (playersTab) OutlinedButton(onClick = onDuel) { Text(stringResource(R.string.duel_title)) }
         }
+        if (state.mixedRules) {
+            Text(
+                stringResource(R.string.stats_rules_mixed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         if (open) {
             Text(
                 stringResource(R.string.stats_mode_note),
@@ -435,6 +452,15 @@ private fun StatsFilters(
                     )
                 }
             }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RulesFilter.entries.forEach { value ->
+                    FilterChip(
+                        selected = state.filter.rules == value,
+                        onClick = { viewModel.setRules(value) },
+                        label = { Text(stringResource(value.labelRes())) },
+                    )
+                }
+            }
             if (state.players.isNotEmpty()) {
                 Text(stringResource(R.string.stats_filter_present), style = MaterialTheme.typography.labelMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -450,6 +476,12 @@ private fun StatsFilters(
             }
         }
     }
+}
+
+internal fun RulesFilter.labelRes(): Int = when (this) {
+    RulesFilter.ALL -> R.string.stats_rules_all
+    RulesFilter.OFFICIAL -> R.string.rules_official
+    RulesFilter.CUSTOM -> R.string.rules_title
 }
 
 internal fun PlayerCountFilter.labelRes(): Int = when (this) {

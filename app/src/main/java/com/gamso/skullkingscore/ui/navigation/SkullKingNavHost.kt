@@ -17,6 +17,7 @@ import com.gamso.skullkingscore.ui.feature.play.PlayScreen
 import com.gamso.skullkingscore.ui.feature.players.PlayersScreen
 import com.gamso.skullkingscore.ui.feature.prepare.PrepareScreen
 import com.gamso.skullkingscore.ui.feature.results.ResultsScreen
+import com.gamso.skullkingscore.ui.feature.rules.CustomRulesScreen
 import com.gamso.skullkingscore.ui.feature.scoreboard.EndGameScreen
 import com.gamso.skullkingscore.ui.feature.scoreboard.ScoreboardScreen
 import com.gamso.skullkingscore.ui.feature.settings.SettingsScreen
@@ -99,9 +100,11 @@ fun SkullKingNavHost() {
                 onBack = { navController.safeBack() },
                 onRestore = { navController.safeNavigate(Routes.history(import = true)) },
                 onLicenses = { navController.safeNavigate(Routes.LICENSES) },
+                onRules = { navController.safeNavigate(Routes.RULES) },
             )
         }
         composable(Routes.LICENSES) { LicensesScreen(onBack = { navController.safeBack() }) }
+        composable(Routes.RULES) { CustomRulesScreen(onBack = { navController.safeBack() }) }
 
         composable(Routes.PREPARE, arguments = listOf(gameArg)) { entry ->
             val gameId = entry.arguments?.getLong(Routes.ARG_GAME_ID) ?: return@composable

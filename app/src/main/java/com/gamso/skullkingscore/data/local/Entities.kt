@@ -1,5 +1,6 @@
 package com.gamso.skullkingscore.data.local
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
@@ -30,6 +31,11 @@ data class GameEntity(
     val status: String,
     /** Seat (0 = first player at the table) of the dealer of the first round. */
     val firstDealerSeat: Int = 0,
+    /** Official rule points turned off by custom rules, see [com.gamso.skullkingscore.core.HouseRules.encode]. */
+    @ColumnInfo(defaultValue = "")
+    val houseRules: String = "",
+    /** Name of the set of custom rules, `null` for the official rules. */
+    val rulesName: String? = null,
 )
 
 @Entity(

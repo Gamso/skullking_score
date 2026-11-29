@@ -1,6 +1,7 @@
 package com.gamso.skullkingscore.domain.repository
 
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,10 +17,29 @@ data class AppSettings(
     val backupFolder: String? = null,
     val lastBackupAt: Long? = null,
     val lastBackupFailed: Boolean = false,
+    /** The sets of custom rules saved on the phone, [CustomRuleSet.MAX] at most. */
+    val ruleSets: List<CustomRuleSet> = emptyList(),
 )
 
-/** Setup of a new game: scoring mode and expansion cards. */
-data class SavedSetup(val mode: ScoringMode, val expansionEnabled: Boolean, val cards: Set<ExpansionCard>)
+/**
+ * Setup of a new game: scoring mode, expansion cards and rules.
+ *
+ * @property rulesId the set of custom rules chosen, `null` for the official rules
+ */
+data class SavedSetup(
+    val mode: ScoringMode,
+    val expansionEnabled: Boolean,
+    val cards: Set<ExpansionCard>,
+    val rulesId: String? = null,
+)
+
+/** A set of custom rules: a name and the official rule points it turns off. */
+data class CustomRuleSet(val id: String, val name: String, val rules: HouseRules) {
+    companion object {
+        /** Number of sets that can be saved. */
+        const val MAX = 3
+    }
+}
 
 interface SettingsRepository {
     val settings: StateFlow<AppSettings>

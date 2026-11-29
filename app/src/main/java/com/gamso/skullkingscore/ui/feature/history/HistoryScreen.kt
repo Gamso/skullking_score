@@ -478,7 +478,7 @@ private fun GameCard(
                         stringResource(
                             if (finished) R.string.history_status_finished else R.string.history_status_in_progress,
                             stringResource(game.mode.labelRes()),
-                        ),
+                        ) + (game.rulesName?.let { " · " + stringResource(R.string.rules_in_game, it) } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

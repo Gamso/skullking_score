@@ -16,9 +16,10 @@ import androidx.room3.RoomDatabase
         TrickEntity::class,
     ],
     // 2: the cached score becomes a REAL (half points in Rascal scoring); Room recreates the table.
-    version = 2,
+    // 3: the custom rules of each game (two columns, the existing games keep the official rules).
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class SkullKingDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao

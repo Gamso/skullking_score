@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.domain.usecase
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.DeckRules
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.domain.model.GameDetails
@@ -228,11 +229,16 @@ class ChangeModeUseCase @Inject constructor(
     private val games: GameRepository,
     private val recalculate: RecalculateScoresUseCase,
 ) {
-    /** Changes the mode, then recomputes with it the scores of the rounds already played. One transaction. */
-    suspend operator fun invoke(gameId: Long, mode: ScoringMode) = games.inTransaction {
-        games.setMode(gameId, mode)
-        recalculate(gameId)
-    }
+    /**
+     * Changes the mode, and the rules when [rules] is given (`rulesName` `null` for the official rules), then
+     * recomputes with them the scores of the rounds already played. One transaction.
+     */
+    suspend operator fun invoke(gameId: Long, mode: ScoringMode, rules: HouseRules? = null, rulesName: String? = null) =
+        games.inTransaction {
+            games.setMode(gameId, mode)
+            if (rules != null) games.setRules(gameId, rules, rulesName)
+            recalculate(gameId)
+        }
 }
 
 /** Changes the order of the players of a game in progress, when it was wrong at the start. */

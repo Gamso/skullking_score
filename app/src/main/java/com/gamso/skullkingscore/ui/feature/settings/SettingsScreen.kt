@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gamso.skullkingscore.R
 import com.gamso.skullkingscore.data.backup.AutoBackupManager
 import com.gamso.skullkingscore.domain.repository.AppSettings
+import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
 import com.gamso.skullkingscore.ui.components.SectionTitle
 import com.gamso.skullkingscore.ui.components.SkullScaffold
@@ -77,6 +78,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onRestore: () -> Unit,
     onLicenses: () -> Unit,
+    onRules: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -112,6 +114,14 @@ fun SettingsScreen(
                 description = stringResource(R.string.settings_remember_setup_desc),
                 checked = settings.rememberSetup,
                 onChange = viewModel::setRememberSetup,
+            )
+            OutlinedButton(onClick = onRules, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.rules_title))
+            }
+            Text(
+                stringResource(R.string.settings_rules_desc, CustomRuleSet.MAX),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             SectionTitle(stringResource(R.string.settings_backup))

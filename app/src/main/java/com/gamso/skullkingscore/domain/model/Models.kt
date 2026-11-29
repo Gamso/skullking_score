@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.domain.model
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.Pirate
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
@@ -34,6 +35,10 @@ data class Game(
     val players: List<Player>,
     /** Seat of the dealer of the first round; the dealer advances one seat each round. */
     val firstDealerSeat: Int = 0,
+    /** The scoring rules: the official ones, or a copy of a set of custom rules taken when the game was created. */
+    val rules: HouseRules = HouseRules.OFFICIAL,
+    /** Name of the set of custom rules, `null` for the official rules. */
+    val rulesName: String? = null,
 ) {
     /** Dealer of round [roundNumber] (starting at 1). */
     fun dealerFor(roundNumber: Int): Player? =

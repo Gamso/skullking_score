@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,9 +71,22 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
+import com.gamso.skullkingscore.domain.model.Game
+import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.ui.components.SkullScaffold
+import com.gamso.skullkingscore.ui.rulesSummary
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.Normalizer
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 /** Sections whose normal view is a drawing rather than text (the text stays available for the search). */
 private enum class HelpVisual { HIERARCHY, }
@@ -127,9 +141,18 @@ private const val OFFICIAL_URL = "https://www.grandpabecksgames.com/pages/skull-
 /** Bold: **text**; icon: {ray}, {con}, {davy}. */
 private val TOKEN = Regex("""\*\*(.+?)\*\*|\{(ray|con|davy)\}""")
 
+/** The game in progress, when it is played with custom rules: the help says what it does not apply. */
+@HiltViewModel
+class HelpViewModel @Inject constructor(games: GameRepository) : ViewModel() {
+    val customRules: StateFlow<Game?> = games.observeInProgressGame()
+        .map { details -> details?.game?.takeIf { it.rulesName != null } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
+
 /** Built-in help: tabs by topic, and a search that directly shows the matching lines. */
 @Composable
-fun HelpScreen(onBack: () -> Unit) {
+fun HelpScreen(onBack: () -> Unit, viewModel: HelpViewModel = hiltViewModel()) {
+    val customRules by viewModel.customRules.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val searching = query.isNotBlank()
@@ -171,6 +194,24 @@ fun HelpScreen(onBack: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // The help describes the official rules: a game with custom rules says what differs.
+                customRules?.let { game ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.help_custom_rules,
+                                game.rulesName.orEmpty(),
+                                rulesSummary(game.rules, game.mode),
+                            ),
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                }
                 if (searching) {
                     SearchResults(query.trim())
                 } else {

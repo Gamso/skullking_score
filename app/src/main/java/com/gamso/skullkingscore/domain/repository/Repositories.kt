@@ -1,6 +1,7 @@
 package com.gamso.skullkingscore.domain.repository
 
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.domain.model.Game
@@ -54,6 +55,8 @@ interface GameRepository {
         mode: ScoringMode,
         expansionCards: Set<ExpansionCard>,
         firstDealerSeat: Int = 0,
+        rules: HouseRules = HouseRules.OFFICIAL,
+        rulesName: String? = null,
     ): Long
 
     /** Creates the round and one entry row per player. */
@@ -89,6 +92,9 @@ interface GameRepository {
 
     /** Changes the scoring mode of the game. The cached scores are recomputed by the caller. */
     suspend fun setMode(gameId: Long, mode: ScoringMode)
+
+    /** Changes the rules of the game (`null` name for the official rules). The scores are recomputed by the caller. */
+    suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?)
 
     /** Seats the players of the game in the order of [playerIds], which lists exactly the players of the game. */
     suspend fun reorderPlayers(gameId: Long, playerIds: List<Long>)

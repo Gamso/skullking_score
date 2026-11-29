@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.data.local
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.Pirate
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
@@ -46,6 +47,8 @@ fun GameEntity.toDomain(players: List<Player>) = Game(
     status = GameStatus.valueOf(status),
     players = players,
     firstDealerSeat = firstDealerSeat,
+    rules = HouseRules.decode(houseRules),
+    rulesName = rulesName,
 )
 
 fun RoundEntity.toDomain() = Round(id, gameId, number, cardsDealt, isExtra, discardedTricks, RoundPhase.valueOf(phase))

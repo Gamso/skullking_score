@@ -3,6 +3,7 @@ package com.gamso.skullkingscore.data.backup
 import android.database.SQLException
 import androidx.room3.withWriteTransaction
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.Pirate
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
@@ -142,6 +143,8 @@ class BackupRepositoryImpl @Inject constructor(
                             ),
                             status = GameStatus.valueOf(g.status).name,
                             firstDealerSeat = g.firstDealerSeat,
+                            houseRules = HouseRules.decode(g.disabledRules.joinToString(",")).encode(),
+                            rulesName = g.rulesName.takeIf { g.disabledRules.isNotEmpty() },
                         ),
                     )
                     gameDao.insertGamePlayers(

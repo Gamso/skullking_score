@@ -8,8 +8,11 @@ import kotlinx.serialization.json.Json
 
 /** Encoding and decoding of the JSON backup format, independent of the database (so usable from tests). */
 object BackupCodec {
-    /** 2: scores are decimal numbers (half points in Rascal scoring); version 1 is still read. */
-    const val FORMAT_VERSION = 2
+    /**
+     * 2: scores are decimal numbers (half points in Rascal scoring). 3: the custom rules of each game. The older
+     * versions are still read, their games with the official rules.
+     */
+    const val FORMAT_VERSION = 3
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -56,6 +59,8 @@ object BackupCodec {
             expansionCards = game.expansionCards.sortedBy { it.ordinal }.map { it.name },
             status = game.status.name,
             firstDealerSeat = game.firstDealerSeat,
+            disabledRules = game.rules.disabled.sortedBy { it.ordinal }.map { it.name },
+            rulesName = game.rulesName,
             playerUuids = game.players.map { it.uuid },
             rounds = rounds.map { r ->
                 RoundDto(

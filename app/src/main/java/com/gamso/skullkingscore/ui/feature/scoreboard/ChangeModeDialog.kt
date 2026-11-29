@@ -26,11 +26,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
+import com.gamso.skullkingscore.domain.model.Game
+import com.gamso.skullkingscore.domain.repository.CustomRuleSet
+import com.gamso.skullkingscore.domain.repository.SettingsRepository
 import com.gamso.skullkingscore.domain.usecase.ChangeModeUseCase
+import com.gamso.skullkingscore.ui.components.SectionTitle
 import com.gamso.skullkingscore.ui.descriptionRes
 import com.gamso.skullkingscore.ui.labelRes
 import com.gamso.skullkingscore.ui.navigation.Routes
+import com.gamso.skullkingscore.ui.rulesSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -39,22 +45,39 @@ import kotlinx.coroutines.launch
 class ChangeModeViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val changeMode: ChangeModeUseCase,
+    settings: SettingsRepository,
 ) : ViewModel() {
 
     private val gameId: Long = checkNotNull(savedStateHandle.get<Long>(Routes.ARG_GAME_ID))
 
-    fun change(mode: ScoringMode) {
-        viewModelScope.launch { changeMode(gameId, mode) }
+    /** The sets of custom rules saved in the settings. */
+    val ruleSets: List<CustomRuleSet> = settings.settings.value.ruleSets
+
+    /** [rules] `null` keeps the rules of the game. */
+    fun change(mode: ScoringMode, rules: CustomRuleSet?, official: Boolean) {
+        viewModelScope.launch {
+            when {
+                official -> changeMode(gameId, mode, HouseRules.OFFICIAL, null)
+                rules != null -> changeMode(gameId, mode, rules.rules, rules.name)
+                else -> changeMode(gameId, mode)
+            }
+        }
     }
 }
 
+private const val KEEP = "keep"
+private const val OFFICIAL = "official"
+
 /**
- * Changes the scoring mode of the game in progress, when the wrong one was picked at the start. The scores of the
- * rounds already played are recomputed with the new mode.
+ * Changes the scoring mode and the rules of the game in progress, when the wrong ones were picked at the start. The
+ * scores of the rounds already played are recomputed with them. A game with custom rules can keep its copy of them.
  */
 @Composable
-fun ChangeModeDialog(current: ScoringMode, onDismiss: () -> Unit, viewModel: ChangeModeViewModel = hiltViewModel()) {
-    var selected by rememberSaveable { mutableStateOf(current) }
+fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeViewModel = hiltViewModel()) {
+    var selected by rememberSaveable { mutableStateOf(game.mode) }
+    // KEEP, OFFICIAL or the id of a saved set.
+    val initial = if (game.rules.isOfficial) OFFICIAL else KEEP
+    var rules by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mode_change_title)) },
@@ -69,32 +92,67 @@ fun ChangeModeDialog(current: ScoringMode, onDismiss: () -> Unit, viewModel: Cha
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ScoringMode.entries.forEach { mode ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { selected = mode },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = selected == mode, onClick = { selected = mode })
-                        Column {
-                            Text(stringResource(mode.labelRes()), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                stringResource(mode.descriptionRes()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    Choice(
+                        title = stringResource(mode.labelRes()),
+                        summary = stringResource(mode.descriptionRes()),
+                        selected = selected == mode,
+                        onClick = { selected = mode },
+                    )
+                }
+                SectionTitle(stringResource(R.string.setup_rules))
+                if (!game.rules.isOfficial) {
+                    Choice(
+                        title = stringResource(R.string.mode_change_keep_rules, game.rulesName.orEmpty()),
+                        summary = rulesSummary(game.rules, selected),
+                        selected = rules == KEEP,
+                        onClick = { rules = KEEP },
+                    )
+                }
+                Choice(
+                    title = stringResource(R.string.rules_official),
+                    summary = null,
+                    selected = rules == OFFICIAL,
+                    onClick = { rules = OFFICIAL },
+                )
+                viewModel.ruleSets.forEach { set ->
+                    Choice(
+                        title = set.name,
+                        summary = rulesSummary(set.rules, selected),
+                        selected = rules == set.id,
+                        onClick = { rules = set.id },
+                    )
                 }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
-                    viewModel.change(selected)
+                    viewModel.change(
+                        mode = selected,
+                        rules = viewModel.ruleSets.firstOrNull { it.id == rules },
+                        official = rules == OFFICIAL && !game.rules.isOfficial,
+                    )
                     onDismiss()
                 },
-                enabled = selected != current,
+                enabled = selected != game.mode || rules != initial,
             ) { Text(stringResource(R.string.mode_change_confirm)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun Choice(title: String, summary: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Column {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            summary?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
 }

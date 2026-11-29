@@ -32,6 +32,10 @@ data class GameDto(
     val expansionCards: List<String> = emptyList(),
     val status: String,
     val firstDealerSeat: Int = 0,
+    /** Official rule points turned off by custom rules (names), empty for the official rules. */
+    val disabledRules: List<String> = emptyList(),
+    /** Name of the set of custom rules, `null` for the official rules. */
+    val rulesName: String? = null,
     /** Players in table order. */
     val playerUuids: List<String>,
     val rounds: List<RoundDto>,

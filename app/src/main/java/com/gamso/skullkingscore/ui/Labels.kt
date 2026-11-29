@@ -1,10 +1,16 @@
 package com.gamso.skullkingscore.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.gamso.skullkingscore.R
 import com.gamso.skullkingscore.core.BonusType
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.Pirate
+import com.gamso.skullkingscore.core.RuleGroup
+import com.gamso.skullkingscore.core.RulePoint
+import com.gamso.skullkingscore.core.RuleSet
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.core.WinningCard
@@ -102,4 +108,44 @@ fun Pirate.fullLabelRes(): Int = when (this) {
     Pirate.HARRY -> R.string.pirate_harry_full
     Pirate.TIGRESS -> R.string.pirate_tigress_full
     Pirate.MARY_THORNE -> R.string.pirate_mary_thorne_full
+}
+
+@StringRes
+fun RuleGroup.titleRes(): Int = when (this) {
+    RuleGroup.CLASSIC -> R.string.rules_group_classic
+    RuleGroup.RASCAL -> R.string.rules_group_rascal
+    RuleGroup.CAPTURES -> R.string.rules_group_captures
+    RuleGroup.LOOT -> R.string.rules_group_loot
+    RuleGroup.RASCAL_WAGER -> R.string.rules_group_wager
+}
+
+/** Label of an official rule point. A capture bonus shows its card and its value: "Black 14 (+20)". */
+@Composable
+fun ruleLabel(point: RulePoint): String {
+    point.bonus?.takeIf { point.group == RuleGroup.CAPTURES }?.let { type ->
+        val value = RuleSet.DEFAULT_BONUS_VALUES.getValue(type)
+        return stringResource(type.labelRes()) + " (" + (if (value > 0) "+$value" else "$value") + ")"
+    }
+    return stringResource(
+        when (point) {
+            RulePoint.CLASSIC_MISS_PENALTY -> R.string.rule_classic_miss_penalty
+            RulePoint.CLASSIC_ZERO_MISS_PENALTY -> R.string.rule_classic_zero_miss_penalty
+            RulePoint.CLASSIC_BONUS_ONLY_ON_SUCCESS -> R.string.rule_classic_bonus_only_on_success
+            RulePoint.RASCAL_GLANCING_POINTS -> R.string.rule_rascal_glancing_points
+            RulePoint.RASCAL_GLANCING_HALF_BONUS -> R.string.rule_rascal_glancing_half_bonus
+            RulePoint.LOOT_ALLIANCE -> R.string.rule_loot_alliance
+            RulePoint.LOOT_BOTH_BIDS -> R.string.rule_loot_both_bids
+            RulePoint.RASCAL_WAGER_WIN -> R.string.rule_rascal_wager_win
+            RulePoint.RASCAL_WAGER_LOSS -> R.string.rule_rascal_wager_loss
+            else -> error("No label for $point")
+        },
+    )
+}
+
+/** The official rule points [rules] turns off, in one line, or "same as the official rules". */
+@Composable
+fun rulesSummary(rules: HouseRules, mode: ScoringMode? = null): String {
+    val off = RulePoint.entries.filter { !rules.isOn(it) && (mode == null || it.appliesTo(mode)) }
+    if (off.isEmpty()) return stringResource(R.string.rules_summary_official)
+    return stringResource(R.string.rules_summary_off, off.map { ruleLabel(it) }.joinToString(" · "))
 }

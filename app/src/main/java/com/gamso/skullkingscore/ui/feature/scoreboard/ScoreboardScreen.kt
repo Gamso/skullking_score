@@ -60,6 +60,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
 import com.gamso.skullkingscore.core.DeckRules
+import com.gamso.skullkingscore.core.HouseRules
+import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.data.backup.AutoBackupManager
 import com.gamso.skullkingscore.domain.model.Game
 import com.gamso.skullkingscore.domain.model.GameStatus
@@ -81,6 +83,7 @@ import com.gamso.skullkingscore.ui.components.formatScore
 import com.gamso.skullkingscore.ui.components.rememberWidthClass
 import com.gamso.skullkingscore.ui.labelRes
 import com.gamso.skullkingscore.ui.navigation.Routes
+import com.gamso.skullkingscore.ui.rulesSummary
 import com.gamso.skullkingscore.ui.theme.ScoreNegative
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -220,6 +223,7 @@ fun ScoreboardScreen(
         if (scored == null) return@SkullScaffold
         Row(modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                scored.game.rulesName?.let { CustomRulesLine(it, scored.game.rules, scored.game.mode) }
                 PrimaryTabRow(selectedTabIndex = tab) {
                     listOf(R.string.tab_ranking, R.string.tab_table, R.string.tab_curve).forEachIndexed {
                             index,
@@ -235,6 +239,7 @@ fun ScoreboardScreen(
                 RoundDetailPanel(
                     round = detail.first,
                     player = detail.second,
+                    rulesName = scored.game.rulesName,
                     canEdit = game?.status == GameStatus.IN_PROGRESS,
                     onCorrect = {
                         selectedIds = null
@@ -254,6 +259,7 @@ fun ScoreboardScreen(
         RoundDetailDialog(
             round = round,
             player = player,
+            rulesName = scored?.game?.rulesName,
             canEdit = game?.status == GameStatus.IN_PROGRESS,
             onCorrect = {
                 selectedIds = null
@@ -293,7 +299,7 @@ private fun CorrectionDialogs(
     onDismissChangeMode: () -> Unit,
     onDismissEditOrder: () -> Unit,
 ) {
-    if (changeMode) ChangeModeDialog(current = game.mode, onDismiss = onDismissChangeMode)
+    if (changeMode) ChangeModeDialog(game = game, onDismiss = onDismissChangeMode)
     if (editOrder) PlayerOrderDialog(players = game.players, onDismiss = onDismissEditOrder)
 }
 
@@ -531,6 +537,7 @@ private fun ScoreCell(round: ScoredRound, player: Player, width: Dp, onCell: (Sc
 private fun RoundDetailDialog(
     round: ScoredRound,
     player: Player,
+    rulesName: String?,
     canEdit: Boolean,
     onCorrect: () -> Unit,
     onDismiss: () -> Unit,
@@ -538,7 +545,7 @@ private fun RoundDetailDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.detail_title, player.name, round.round.number)) },
-        text = { RoundBreakdownBody(round, player) },
+        text = { RoundBreakdownBody(round, player, rulesName) },
         confirmButton = {
             if (canEdit) {
                 TextButton(onClick = onCorrect) { Text(stringResource(R.string.detail_correct)) }
@@ -557,6 +564,7 @@ private fun RoundDetailDialog(
 private fun RoundDetailPanel(
     round: ScoredRound,
     player: Player,
+    rulesName: String?,
     canEdit: Boolean,
     onCorrect: () -> Unit,
     onDismiss: () -> Unit,
@@ -568,7 +576,7 @@ private fun RoundDetailPanel(
                 stringResource(R.string.detail_title, player.name, round.round.number),
                 style = MaterialTheme.typography.titleMedium,
             )
-            RoundBreakdownBody(round, player)
+            RoundBreakdownBody(round, player, rulesName)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
                 if (canEdit) TextButton(onClick = onCorrect) { Text(stringResource(R.string.detail_correct)) }
@@ -578,7 +586,7 @@ private fun RoundDetailPanel(
 }
 
 @Composable
-private fun RoundBreakdownBody(round: ScoredRound, player: Player) {
+private fun RoundBreakdownBody(round: ScoredRound, player: Player, rulesName: String?) {
     val entry = round.details.entry(player.id)
     val breakdown = round.breakdowns[player.id]
     if (entry != null && breakdown != null) {
@@ -621,7 +629,32 @@ private fun RoundBreakdownBody(round: ScoredRound, player: Player) {
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             DetailRow(stringResource(R.string.detail_total), formatPoints(breakdown.total), bold = true)
+            // The score follows the rules of the game: say so when they are not the official ones.
+            rulesName?.let {
+                Text(
+                    stringResource(R.string.rules_in_game, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+    }
+}
+
+/** Above the scoreboard of a game with custom rules: their name and what they do not apply in its mode. */
+@Composable
+private fun CustomRulesLine(name: String, rules: HouseRules, mode: ScoringMode) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Text(
+            stringResource(R.string.rules_in_game, name),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        Text(
+            rulesSummary(rules, mode),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
