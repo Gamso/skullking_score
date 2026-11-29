@@ -524,8 +524,8 @@
     <string name="rules_official">Regras oficiais</string>
     <string name="rules_summary_official">Igual às regras oficiais</string>
     <string name="rules_summary_off">Não aplicado: %1$s</string>
-    <string name="rules_group_classic">Modo Clássico</string>
-    <string name="rules_group_rascal">Modos Rascal</string>
+    <string name="rules_group_classic">Clássico</string>
+    <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bônus de captura</string>
     <string name="rules_group_loot">Saque</string>
     <string name="rules_group_wager">Aposta do Patife de Roatan</string>

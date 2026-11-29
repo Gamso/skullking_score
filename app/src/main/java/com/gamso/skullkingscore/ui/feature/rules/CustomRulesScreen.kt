@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +48,6 @@ import com.gamso.skullkingscore.core.RuleGroup
 import com.gamso.skullkingscore.core.RulePoint
 import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
-import com.gamso.skullkingscore.ui.components.SectionTitle
 import com.gamso.skullkingscore.ui.components.SkullScaffold
 import com.gamso.skullkingscore.ui.ruleLabel
 import com.gamso.skullkingscore.ui.rulesSummary
@@ -208,16 +208,18 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                EDITOR_TABS[tab].forEach { group ->
-                    // The captures tab is one group: its title would repeat the tab.
-                    if (EDITOR_TABS[tab].size > 1) {
-                        item(key = group.name) { SectionTitle(stringResource(group.titleRes())) }
-                    }
-                    items(RulePoint.entries.filter { it.group == group }, key = { it.name }) { point ->
-                        RulePointRow(point, set.rules, onChange = { viewModel.setOn(set.id, point, it) })
-                    }
+                // One card per rule: the sections stand apart. The captures tab is one rule, its title would repeat
+                // the tab.
+                items(EDITOR_TABS[tab], key = { it.name }) { group ->
+                    RuleGroupCard(
+                        title = stringResource(group.titleRes()).takeIf { EDITOR_TABS[tab].size > 1 },
+                        points = RulePoint.entries.filter { it.group == group },
+                        rules = set.rules,
+                        onChange = { point, on -> viewModel.setOn(set.id, point, on) },
+                    )
                 }
             }
         }
@@ -238,6 +240,32 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+@Composable
+private fun RuleGroupCard(
+    title: String?,
+    points: List<RulePoint>,
+    rules: HouseRules,
+    onChange: (RulePoint, Boolean) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            title?.let {
+                Text(
+                    it,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            points.forEachIndexed { index, point ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                RulePointRow(point, rules, onChange = { onChange(point, it) })
+            }
+        }
     }
 }
 

@@ -524,8 +524,8 @@
     <string name="rules_official">Regole ufficiali</string>
     <string name="rules_summary_official">Uguale alle regole ufficiali</string>
     <string name="rules_summary_off">Non applicato: %1$s</string>
-    <string name="rules_group_classic">Modalità classica</string>
-    <string name="rules_group_rascal">Modalità Rascal</string>
+    <string name="rules_group_classic">Classico</string>
+    <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonus di cattura</string>
     <string name="rules_group_loot">Bottino</string>
     <string name="rules_group_wager">Puntata di Farrell il Farabutto</string>

@@ -523,8 +523,8 @@
     <string name="rules_official">Règles officielles</string>
     <string name="rules_summary_official">Identique aux règles officielles</string>
     <string name="rules_summary_off">Non appliqué : %1$s</string>
-    <string name="rules_group_classic">Mode Classique</string>
-    <string name="rules_group_rascal">Modes Rascal</string>
+    <string name="rules_group_classic">Classique</string>
+    <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonus de capture</string>
     <string name="rules_group_loot">Butin</string>
     <string name="rules_group_wager">Pari de Rascal de Roatan</string>

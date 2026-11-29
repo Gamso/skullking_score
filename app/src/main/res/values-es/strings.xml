@@ -524,8 +524,8 @@
     <string name="rules_official">Reglas oficiales</string>
     <string name="rules_summary_official">Igual que las reglas oficiales</string>
     <string name="rules_summary_off">No aplicado: %1$s</string>
-    <string name="rules_group_classic">Modo clásico</string>
-    <string name="rules_group_rascal">Modos Rascal</string>
+    <string name="rules_group_classic">Clásico</string>
+    <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonificaciones por captura</string>
     <string name="rules_group_loot">Botín</string>
     <string name="rules_group_wager">Apuesta de Bribón de Roatán</string>

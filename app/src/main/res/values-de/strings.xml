@@ -523,8 +523,8 @@
     <string name="rules_official">Offizielle Regeln</string>
     <string name="rules_summary_official">Wie die offiziellen Regeln</string>
     <string name="rules_summary_off">Nicht angewendet: %1$s</string>
-    <string name="rules_group_classic">Klassischer Modus</string>
-    <string name="rules_group_rascal">Rascal-Modi</string>
+    <string name="rules_group_classic">Klassisch</string>
+    <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Fangboni</string>
     <string name="rules_group_loot">Beute</string>
     <string name="rules_group_wager">Einsatz von Rascal von Roatan</string>
