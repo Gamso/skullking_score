@@ -140,7 +140,12 @@ class ShareViewModel @Inject constructor(
         )
         return ShareTexts(
             appName = context.getString(R.string.app_name),
-            subtitle = "$date · ${context.getString(game.mode.labelRes())} · $expansion",
+            subtitle = listOfNotNull(
+                date,
+                context.getString(game.mode.labelRes()),
+                game.rulesName?.let { context.getString(R.string.rules_in_game, it) },
+                expansion,
+            ).joinToString(" · "),
             podiumTitle = context.getString(R.string.share_podium),
             tableTitle = context.getString(R.string.share_table),
             curveTitle = context.getString(R.string.share_curve),

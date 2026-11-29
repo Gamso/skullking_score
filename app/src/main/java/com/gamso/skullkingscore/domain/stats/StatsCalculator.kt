@@ -44,6 +44,9 @@ enum class PlayerCountFilter(val range: IntRange?) {
 
 enum class ExpansionFilter { ALL, WITH, WITHOUT }
 
+/** Games played with the official rules, with custom rules, or all of them. */
+enum class RulesFilter { ALL, OFFICIAL, CUSTOM }
+
 /** Round size, for bid success by number of cards. */
 @Suppress("MagicNumber")
 enum class RoundSize(val cards: IntRange) {
@@ -69,6 +72,7 @@ data class StatsFilter(
     val expansion: ExpansionFilter = ExpansionFilter.ALL,
     /** If not empty, only games where all these players were at the table count. */
     val presentPlayerIds: Set<Long> = emptySet(),
+    val rules: RulesFilter = RulesFilter.ALL,
 )
 
 data class MonthlyPoint(val month: YearMonth, val games: Int, val averageScore: Double, val bidSuccessRate: Double)
@@ -157,8 +161,22 @@ object StatsCalculator {
             val seated = details.game.players.map { it.id }.toSet()
             seated.containsAll(filter.presentPlayerIds)
         }
+        .filter {
+            when (filter.rules) {
+                RulesFilter.ALL -> true
+                RulesFilter.OFFICIAL -> it.game.rules.isOfficial
+                RulesFilter.CUSTOM -> !it.game.rules.isOfficial
+            }
+        }
         .map { GameScoreCalculator.calculate(it) }
         .sortedBy { it.game.startedAt }
+
+    /**
+     * True when [games] were not all played with the same rules (in their mode): their points are not computed the
+     * same way. Wins, games played and bids made do not depend on the rules.
+     */
+    fun mixesRules(games: List<ScoredGame>): Boolean =
+        games.map { it.game.rules.offIn(it.game.mode).toSet() }.distinct().size > 1
 
     fun overview(scored: List<ScoredGame>): StatsOverview = StatsOverview(scored.size)
 

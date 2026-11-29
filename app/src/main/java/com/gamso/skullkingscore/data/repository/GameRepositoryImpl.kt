@@ -3,6 +3,7 @@ package com.gamso.skullkingscore.data.repository
 import androidx.room3.withWriteTransaction
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.data.local.DavyJonesCaptureEntity
@@ -146,6 +147,8 @@ class GameRepositoryImpl @Inject constructor(
         mode: ScoringMode,
         expansionCards: Set<ExpansionCard>,
         firstDealerSeat: Int,
+        rules: HouseRules,
+        rulesName: String?,
     ): Long = database.withWriteTransaction {
         val gameId = gameDao.insertGame(
             GameEntity(
@@ -156,6 +159,8 @@ class GameRepositoryImpl @Inject constructor(
                 expansionCards = encodeExpansion(expansionCards),
                 status = GameStatus.IN_PROGRESS.name,
                 firstDealerSeat = firstDealerSeat,
+                houseRules = rules.takeUnless { it.isOfficial }?.encode().orEmpty(),
+                rulesName = rulesName.takeUnless { rules.isOfficial },
             ),
         )
         gameDao.insertGamePlayers(playerIds.mapIndexed { seat, playerId -> GamePlayerEntity(gameId, playerId, seat) })
@@ -282,6 +287,13 @@ class GameRepositoryImpl @Inject constructor(
     override suspend fun setMode(gameId: Long, mode: ScoringMode) {
         val game = gameDao.getGame(gameId) ?: return
         gameDao.updateGame(game.copy(mode = mode.name))
+    }
+
+    override suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?) {
+        val game = gameDao.getGame(gameId) ?: return
+        gameDao.updateGame(
+            game.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial }),
+        )
     }
 
     override suspend fun reorderPlayers(gameId: Long, playerIds: List<Long>) {

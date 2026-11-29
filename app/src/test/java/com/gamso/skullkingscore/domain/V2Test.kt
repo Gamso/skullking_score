@@ -2,7 +2,9 @@ package com.gamso.skullkingscore.domain
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.Pirate
+import com.gamso.skullkingscore.core.RulePoint
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.WinningCard
 import com.gamso.skullkingscore.data.backup.BackupCodec
@@ -267,6 +269,21 @@ class V2Test {
         assertEquals(
             GameScoreCalculator.calculate(details).totals,
             GameScoreCalculator.calculate(details.copy(game = details.game.copy(firstDealerSeat = 0))).totals,
+        )
+    }
+
+    @Test
+    fun theCustomRulesOfAGameSurviveAnExportImportRoundTrip() {
+        val played = played(1, 1_000, listOf(ann, bob), three(listOf(1 to 1, 0 to 0)))
+        val rules = HouseRules(setOf(RulePoint.RASCAL_GLANCING_HALF_BONUS, RulePoint.BONUS_SEVEN))
+        val details = played.copy(game = played.game.copy(rules = rules, rulesName = "Office"))
+        val game = BackupCodec.decode(BackupCodec.encode(listOf(details))).games.single()
+        assertEquals(listOf("RASCAL_GLANCING_HALF_BONUS", "BONUS_SEVEN"), game.disabledRules)
+        assertEquals("Office", game.rulesName)
+        // A game with the official rules writes none.
+        assertEquals(
+            emptyList<String>(),
+            BackupCodec.decode(BackupCodec.encode(listOf(played))).games.single().disabledRules,
         )
     }
 

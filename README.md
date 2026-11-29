@@ -50,6 +50,8 @@ A mistake? Undo the last trick, or correct any past round: the whole game is rec
 - **2026 expansion**, card by card: First Mate, Mary Thorne, 7 / 8 / 0-14, Wild 15, Spotted Ray, Davy Jones' Locker,
   Walk the Plank, Last Salvo
 - Scoring modes: classic, Rascal, and Rascal + Cannonball (15 x N points)
+- Custom rules: up to 3 saved sets in which each official scoring rule point (glancing blow bonuses, missed bid
+  penalty, each capture bonus, Loot, Rascal wager) can be turned off, chosen when creating a game
 - 2 to 8 players (9 with the expansion), flexible rounds (editable number of cards, extra rounds)
 
 **During the game**

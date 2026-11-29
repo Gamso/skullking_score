@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.gamso.skullkingscore.data.local.SkullKingDatabase
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -73,6 +74,24 @@ class MigrationTest {
             assertEquals(mapOf(1L to 20.0, 2L to 2.5), totals)
         } finally {
             database.close()
+        }
+    }
+
+    @Test
+    fun version2GamesKeepTheOfficialRules() = runBlocking {
+        helper.createDatabase(2).use { db ->
+            db.execSQL("INSERT INTO players VALUES (1, 'p1', 'Ana', 0, 0, 0), (2, 'p2', 'Bob', 0, 0, 0)")
+            db.execSQL("INSERT INTO games VALUES (1, 'g1', 0, NULL, 'CLASSIC', '', 'IN_PROGRESS', 0)")
+            db.execSQL("INSERT INTO game_players VALUES (1, 1, 0), (1, 2, 1)")
+        }
+
+        // Version 3: two columns for the custom rules, empty for the existing games.
+        helper.runMigrationsAndValidate(3).use { db ->
+            db.prepare("SELECT houseRules, rulesName IS NULL FROM games").use { statement ->
+                assertTrue(statement.step())
+                assertEquals("", statement.getText(0))
+                assertEquals(1L, statement.getLong(1))
+            }
         }
     }
 

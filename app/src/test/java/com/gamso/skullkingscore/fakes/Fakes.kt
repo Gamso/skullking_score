@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.fakes
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.data.local.DavyJonesCaptureEntity
@@ -171,6 +172,8 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
         mode: ScoringMode,
         expansionCards: Set<ExpansionCard>,
         firstDealerSeat: Int,
+        rules: HouseRules,
+        rulesName: String?,
     ): Long {
         createGameGate?.await()
         return write { raw ->
@@ -184,6 +187,8 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
                 encodeExpansion(expansionCards),
                 GameStatus.IN_PROGRESS.name,
                 firstDealerSeat,
+                rules.encode(),
+                rulesName.takeUnless { rules.isOfficial },
             )
             val seats = playerIds.mapIndexed { seat, playerId -> GamePlayerEntity(id, playerId, seat) }
             createdGames++
@@ -296,6 +301,18 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
 
     override suspend fun setMode(gameId: Long, mode: ScoringMode) = write { raw ->
         raw.copy(games = raw.games.map { if (it.id == gameId) it.copy(mode = mode.name) else it }) to Unit
+    }
+
+    override suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?) = write { raw ->
+        raw.copy(
+            games = raw.games.map {
+                if (it.id == gameId) {
+                    it.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial })
+                } else {
+                    it
+                }
+            },
+        ) to Unit
     }
 
     override suspend fun reorderPlayers(gameId: Long, playerIds: List<Long>) = write { raw ->

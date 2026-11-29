@@ -159,6 +159,18 @@ class SmokeTest {
     }
 
     @Test
+    fun aSetOfCustomRulesCanBeCreatedFromTheSettings() {
+        rule.onNodeWithContentDescription(text(R.string.settings_title)).performClick()
+        rule.onNodeWithText(text(R.string.rules_title)).performScrollTo().performClick()
+        click(R.string.rules_new)
+        // The new set starts with the official rules: uncheck the half of the bonuses of a glancing blow.
+        rule.onNodeWithText(text(R.string.rule_rascal_glancing_half_bonus)).performScrollTo().performClick()
+        rule.onNodeWithContentDescription(text(R.string.back)).performClick()
+        rule.onNodeWithText(text(R.string.rules_summary_off, text(R.string.rule_rascal_glancing_half_bonus)))
+            .assertExists()
+    }
+
+    @Test
     fun everyHelpTabOpensAndTheSearchFindsTheKraken() {
         rule.onNodeWithContentDescription(text(R.string.help)).performClick()
         rule.onNodeWithText(text(R.string.help_hierarchy_title)).assertExists()

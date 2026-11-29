@@ -49,6 +49,8 @@ object RoundScorer {
     /**
      * Computes the scores of all players of a round. The result does not depend on the order
      * of the players nor of the Loots.
+     *
+     * @param rules the official rules, minus the points a set of custom rules turns off
      */
     fun scoreRound(
         mode: ScoringMode,
@@ -56,20 +58,28 @@ object RoundScorer {
         inputs: List<PlayerRoundInput>,
         loots: List<LootPair> = emptyList(),
         ruleSet: RuleSet = RuleSet(),
+        rules: HouseRules = HouseRules.OFFICIAL,
     ): Map<Long, ScoreBreakdown> {
         val byId = inputs.associateBy { it.playerId }
-        // A Loot is only valid if both linked players make their bid (exactly). A Loot won by its own player
-        // forms no alliance (official rules): it scores nothing.
-        val validLoots = loots.filter { loot ->
-            loot.lootPlayerId != loot.trickWinnerId &&
-                byId[loot.lootPlayerId]?.isExact == true &&
-                byId[loot.trickWinnerId]?.isExact == true
-        }
+        // A Loot won by its own player forms no alliance (official rules): it scores nothing.
+        val alliances = loots.filter { it.lootPlayerId != it.trickWinnerId }
+        val bothBids = rules.isOn(RulePoint.LOOT_BOTH_BIDS) || !rules.isOn(RulePoint.LOOT_ALLIANCE)
         return inputs.associate { input ->
-            val lootCount = validLoots.count {
-                it.lootPlayerId == input.playerId || it.trickWinnerId == input.playerId
+            // Official: the Loot scores when both linked players make their bid (exactly). Custom rules can let
+            // each player of the alliance score it on their own made bid.
+            val lootCount = if (!input.isExact) {
+                0
+            } else {
+                alliances.count { loot ->
+                    val partner = when (input.playerId) {
+                        loot.lootPlayerId -> loot.trickWinnerId
+                        loot.trickWinnerId -> loot.lootPlayerId
+                        else -> null
+                    }
+                    partner != null && (!bothBids || byId[partner]?.isExact == true)
+                }
             }
-            input.playerId to scorePlayer(mode, cardsDealt, input, lootCount, ruleSet)
+            input.playerId to scorePlayer(mode, cardsDealt, input, lootCount, ruleSet, rules)
         }
     }
 
@@ -79,54 +89,18 @@ object RoundScorer {
         input: PlayerRoundInput,
         lootCount: Int,
         ruleSet: RuleSet = RuleSet(),
+        rules: HouseRules = HouseRules.OFFICIAL,
     ): ScoreBreakdown {
-        val n = cardsDealt
-        val bid = input.finalBid
-        val diff = abs(input.tricks - bid)
-
-        val lines = bonusLines(input, lootCount, ruleSet)
-        val bonusFull = lines.sumOf { it.points }
-        val lootPoints = lines.filter { it.type == BonusType.LOOT }.sumOf { it.points }
-
-        val full = bonusFull.toDouble()
-
-        fun rascalBase(): Pair<Int, Double> = when (diff) {
-            0 -> ruleSet.rascalExactPerCard * n to full
-
-            // Gap of 1: 50% of the bonuses, Loots excluded (they require an exact bid).
-            1 ->
-                ruleSet.rascalOffByOnePerCard * n to
-                    (bonusFull - lootPoints) * ruleSet.rascalOffByOneBonusPercent / PERCENT
-
-            else -> 0 to 0.0
-        }
+        val diff = abs(input.tricks - input.finalBid)
+        val lines = bonusLines(input, lootCount, ruleSet, rules)
+        val round = PlayerRound(cardsDealt, input.finalBid, diff, lines, ruleSet, rules)
 
         val (base, applied) = when (mode) {
-            ScoringMode.CLASSIC -> when {
-                bid == 0 && diff == 0 -> ruleSet.zeroBidPerCard * n to full
-                bid == 0 -> -ruleSet.zeroBidPerCard * n to 0.0
-                diff == 0 -> ruleSet.exactPerTrick * bid to full
-                else -> -ruleSet.missPerTrick * diff to 0.0
-            }
-
-            ScoringMode.RASCAL -> rascalBase()
-
-            ScoringMode.CANNONBALL ->
-                if (!input.cannonball) {
-                    rascalBase()
-                } else if (diff == 0) {
-                    ruleSet.cannonballPerCard * n to full
-                } else {
-                    0 to 0.0
-                }
+            ScoringMode.CLASSIC -> round.classic()
+            ScoringMode.RASCAL -> round.rascal()
+            ScoringMode.CANNONBALL -> if (input.cannonball) round.cannonball() else round.rascal()
         }
-
-        // The Rascal wager is the only term applied even when the bid is missed.
-        val rascal = when {
-            input.rascalWager == 0 -> 0
-            diff == 0 -> input.rascalWager
-            else -> -input.rascalWager
-        }
+        val rascal = wager(input.rascalWager, diff, rules)
 
         return ScoreBreakdown(
             playerId = input.playerId,
@@ -139,7 +113,65 @@ object RoundScorer {
         )
     }
 
-    private fun bonusLines(input: PlayerRoundInput, lootCount: Int, rules: RuleSet): List<BonusLine> {
+    /** The Rascal wager is the only term applied even when the bid is missed. */
+    private fun wager(wager: Int, diff: Int, rules: HouseRules): Int = when {
+        wager == 0 || !rules.isOn(RulePoint.RASCAL_WAGER_WIN) -> 0
+        diff == 0 -> wager
+        rules.isOn(RulePoint.RASCAL_WAGER_LOSS) -> -wager
+        else -> 0
+    }
+
+    /** What a player's round needs to be scored: base points and the bonuses applied, in each mode. */
+    private class PlayerRound(
+        val n: Int,
+        val bid: Int,
+        val diff: Int,
+        lines: List<BonusLine>,
+        val values: RuleSet,
+        val rules: HouseRules,
+    ) {
+        val full: Double = lines.sumOf { it.points }.toDouble()
+        val withoutLoot: Double = full - lines.filter { it.type == BonusType.LOOT }.sumOf { it.points }
+
+        /** The penalty of a missed bid, or nothing when custom rules turn [point] off. */
+        private fun penalty(point: RulePoint, points: Int): Int = if (rules.isOn(point)) -points else 0
+
+        fun classic(): Pair<Int, Double> {
+            // Official: no bonus on a missed bid. Custom rules can keep them.
+            val missedBonus = if (rules.isOn(RulePoint.CLASSIC_BONUS_ONLY_ON_SUCCESS)) 0.0 else full
+            return when {
+                bid == 0 && diff == 0 -> values.zeroBidPerCard * n to full
+                bid == 0 -> penalty(RulePoint.CLASSIC_ZERO_MISS_PENALTY, values.zeroBidPerCard * n) to missedBonus
+                diff == 0 -> values.exactPerTrick * bid to full
+                else -> penalty(RulePoint.CLASSIC_MISS_PENALTY, values.missPerTrick * diff) to missedBonus
+            }
+        }
+
+        fun rascal(): Pair<Int, Double> = when (diff) {
+            0 -> values.rascalExactPerCard * n to full
+
+            // Gap of 1: 50% of the bonuses, Loots excluded (they require an exact bid). Custom rules can drop the
+            // half of the bonuses, or the whole glancing blow.
+            1 -> when {
+                !rules.isOn(RulePoint.RASCAL_GLANCING_POINTS) -> 0 to 0.0
+                !rules.isOn(RulePoint.RASCAL_GLANCING_HALF_BONUS) -> values.rascalOffByOnePerCard * n to 0.0
+                else -> values.rascalOffByOnePerCard * n to withoutLoot * values.rascalOffByOneBonusPercent / PERCENT
+            }
+
+            else -> 0 to 0.0
+        }
+
+        /** A cannonball is all or nothing. */
+        fun cannonball(): Pair<Int, Double> = if (diff == 0) values.cannonballPerCard * n to full else 0 to 0.0
+    }
+
+    /** A capture bonus turned off by custom rules stays listed (it was captured) but is worth 0. */
+    private fun bonusLines(
+        input: PlayerRoundInput,
+        lootCount: Int,
+        values: RuleSet,
+        rules: HouseRules,
+    ): List<BonusLine> {
         val b = input.bonus
         val raw = listOf(
             BonusType.COLORED_14 to b.colored14,
@@ -154,6 +186,8 @@ object RoundScorer {
             BonusType.SEVEN to b.sevens,
         )
         return raw.filter { it.second != 0 }
-            .map { (type, count) -> BonusLine(type, count, count * rules.valueOf(type)) }
+            .map { (type, count) ->
+                BonusLine(type, count, if (rules.counts(type)) count * values.valueOf(type) else 0)
+            }
     }
 }
