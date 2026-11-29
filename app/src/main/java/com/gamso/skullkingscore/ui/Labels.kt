@@ -124,7 +124,7 @@ fun RuleGroup.titleRes(): Int = when (this) {
 fun ruleLabel(point: RulePoint): String {
     point.bonus?.takeIf { point.group == RuleGroup.CAPTURES }?.let { type ->
         val value = RuleSet.DEFAULT_BONUS_VALUES.getValue(type)
-        return stringResource(type.labelRes()) + " (" + (if (value > 0) "+$value" else "$value") + ")"
+        return stringResource(type.labelRes()) + " (" + (if (value > 0) "+$value" else "−${-value}") + ")"
     }
     return stringResource(
         when (point) {

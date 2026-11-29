@@ -22,10 +22,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -166,6 +169,8 @@ private fun RuleSetList(
 @Composable
 private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, onBack: () -> Unit) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    // Two tabs: the rules of the modes, then the capture bonuses, the longest list.
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     SkullScaffold(
         title = set.name.ifBlank { stringResource(R.string.rules_title) },
         onBack = onBack,
@@ -175,11 +180,8 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
             }
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-        ) {
-            item {
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
                 OutlinedTextField(
                     value = set.name,
                     onValueChange = { viewModel.rename(set.id, it.take(MAX_NAME_LENGTH)) },
@@ -194,15 +196,35 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RuleGroup.entries.forEach { group ->
-                item(key = group.name) { SectionTitle(stringResource(group.titleRes())) }
-                items(RulePoint.entries.filter { it.group == group }, key = { it.name }) { point ->
-                    RulePointRow(point, set.rules, onChange = { viewModel.setOn(set.id, point, it) })
+            PrimaryTabRow(selectedTabIndex = tab) {
+                EDITOR_TABS.forEachIndexed { index, groups ->
+                    // The number of points unchecked in the tab, to see at a glance where the set differs.
+                    val off = RulePoint.entries.count { it.group in groups && !set.rules.isOn(it) }
+                    val title = stringResource(if (index == 0) R.string.setup_rules else R.string.rules_group_captures)
+                    Tab(
+                        selected = tab == index,
+                        onClick = { tab = index },
+                        text = { Text(if (off > 0) "$title ($off)" else title) },
+                    )
                 }
             }
-            item {
-                TextButton(onClick = { viewModel.reset(set.id) }, enabled = !set.rules.isOfficial) {
-                    Text(stringResource(R.string.rules_reset))
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                EDITOR_TABS[tab].forEach { group ->
+                    // The captures tab is one group: its title would repeat the tab.
+                    if (EDITOR_TABS[tab].size > 1) {
+                        item(key = group.name) { SectionTitle(stringResource(group.titleRes())) }
+                    }
+                    items(RulePoint.entries.filter { it.group == group }, key = { it.name }) { point ->
+                        RulePointRow(point, set.rules, onChange = { viewModel.setOn(set.id, point, it) })
+                    }
+                }
+                item {
+                    TextButton(onClick = { viewModel.reset(set.id) }, enabled = !set.rules.isOfficial) {
+                        Text(stringResource(R.string.rules_reset))
+                    }
                 }
             }
         }
@@ -250,6 +272,12 @@ private fun RulePointRow(point: RulePoint, rules: HouseRules, onChange: (Boolean
         )
     }
 }
+
+/** The groups of each tab of the editor: the rules of the modes, then the capture bonuses. */
+private val EDITOR_TABS = listOf(
+    listOf(RuleGroup.CLASSIC, RuleGroup.RASCAL, RuleGroup.LOOT, RuleGroup.RASCAL_WAGER),
+    listOf(RuleGroup.CAPTURES),
+)
 
 private const val MAX_NAME_LENGTH = 30
 private const val INDENT = 32
