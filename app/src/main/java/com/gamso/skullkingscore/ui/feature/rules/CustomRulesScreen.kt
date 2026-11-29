@@ -83,8 +83,6 @@ class CustomRulesViewModel @Inject constructor(private val settings: SettingsRep
         it.copy(rules = HouseRules(disabled))
     }
 
-    fun reset(id: String) = change(id) { it.copy(rules = HouseRules.OFFICIAL) }
-
     /** The games already played with it keep their copy of the rules. */
     fun delete(id: String) = settings.update { current ->
         current.copy(
@@ -219,11 +217,6 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                     }
                     items(RulePoint.entries.filter { it.group == group }, key = { it.name }) { point ->
                         RulePointRow(point, set.rules, onChange = { viewModel.setOn(set.id, point, it) })
-                    }
-                }
-                item {
-                    TextButton(onClick = { viewModel.reset(set.id) }, enabled = !set.rules.isOfficial) {
-                        Text(stringResource(R.string.rules_reset))
                     }
                 }
             }

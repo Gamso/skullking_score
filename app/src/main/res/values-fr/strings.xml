@@ -517,7 +517,6 @@
     <string name="rules_default_name">Mes règles %1$d</string>
     <string name="rules_name">Nom</string>
     <string name="rules_editor_hint">Décochez un point de règle pour ne plus l’appliquer. Un point placé sous un point décoché est sans effet. Les parties déjà jouées gardent leurs règles.</string>
-    <string name="rules_reset">Tout recocher</string>
     <string name="rules_delete">Supprimer</string>
     <string name="rules_delete_title">Supprimer %1$s ?</string>
     <string name="rules_delete_message">Les parties déjà jouées avec ces règles les gardent.</string>

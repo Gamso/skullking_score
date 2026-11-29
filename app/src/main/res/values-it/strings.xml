@@ -518,7 +518,6 @@
     <string name="rules_default_name">Le mie regole %1$d</string>
     <string name="rules_name">Nome</string>
     <string name="rules_editor_hint">Togli la spunta a un punto di regola per non applicarlo più. Un punto sotto uno senza spunta non ha effetto. Le partite già giocate mantengono le loro regole.</string>
-    <string name="rules_reset">Spunta di nuovo tutto</string>
     <string name="rules_delete">Elimina</string>
     <string name="rules_delete_title">Eliminare %1$s?</string>
     <string name="rules_delete_message">Le partite già giocate con queste regole le mantengono.</string>

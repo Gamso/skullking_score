@@ -517,7 +517,6 @@
     <string name="rules_default_name">Meine Regeln %1$d</string>
     <string name="rules_name">Name</string>
     <string name="rules_editor_hint">Entferne den Haken bei einem Regelpunkt, um ihn nicht mehr anzuwenden. Ein Punkt unter einem nicht angehakten Punkt hat keine Wirkung. Bereits gespielte Partien behalten ihre Regeln.</string>
-    <string name="rules_reset">Alles wieder anhaken</string>
     <string name="rules_delete">Löschen</string>
     <string name="rules_delete_title">%1$s löschen?</string>
     <string name="rules_delete_message">Bereits mit diesen Regeln gespielte Partien behalten sie.</string>

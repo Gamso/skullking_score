@@ -517,7 +517,6 @@
     <string name="rules_default_name">My rules %1$d</string>
     <string name="rules_name">Name</string>
     <string name="rules_editor_hint">Uncheck a rule point to stop applying it. A point under an unchecked one has no effect. Games already played keep their rules.</string>
-    <string name="rules_reset">Check everything again</string>
     <string name="rules_delete">Delete</string>
     <string name="rules_delete_title">Delete %1$s?</string>
     <string name="rules_delete_message">Games already played with these rules keep them.</string>

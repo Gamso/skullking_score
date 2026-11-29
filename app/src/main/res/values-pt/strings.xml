@@ -518,7 +518,6 @@
     <string name="rules_default_name">Minhas regras %1$d</string>
     <string name="rules_name">Nome</string>
     <string name="rules_editor_hint">Desmarque um ponto de regra para não aplicá-lo mais. Um ponto abaixo de um desmarcado não tem efeito. As partidas já jogadas mantêm suas regras.</string>
-    <string name="rules_reset">Marcar tudo de novo</string>
     <string name="rules_delete">Excluir</string>
     <string name="rules_delete_title">Excluir %1$s?</string>
     <string name="rules_delete_message">As partidas já jogadas com estas regras as mantêm.</string>
