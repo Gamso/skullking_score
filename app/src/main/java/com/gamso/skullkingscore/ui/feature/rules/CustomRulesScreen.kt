@@ -167,7 +167,7 @@ private fun RuleSetList(
 @Composable
 private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, onBack: () -> Unit) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    // Two tabs: the rules of the modes, then the capture bonuses, the longest list.
+    // Three tabs: the rules of the modes, of the special cards, then the capture bonuses (the longest list).
     var tab by rememberSaveable { mutableIntStateOf(0) }
     SkullScaffold(
         title = set.name.ifBlank { stringResource(R.string.rules_title) },
@@ -196,9 +196,9 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
             }
             PrimaryTabRow(selectedTabIndex = tab) {
                 EDITOR_TABS.forEachIndexed { index, groups ->
-                    // The number of points unchecked in the tab, to see at a glance where the set differs.
+                    // The number of points off in the tab, to see at a glance where the set differs.
                     val off = RulePoint.entries.count { it.group in groups && !set.rules.isOn(it) }
-                    val title = stringResource(if (index == 0) R.string.setup_rules else R.string.rules_group_captures)
+                    val title = stringResource(EDITOR_TAB_TITLES[index])
                     Tab(
                         selected = tab == index,
                         onClick = { tab = index },
@@ -267,10 +267,17 @@ private fun RulePointRow(point: RulePoint, rules: HouseRules, onChange: (Boolean
     }
 }
 
-/** The groups of each tab of the editor: the rules of the modes, then the capture bonuses. */
+/** The groups of each tab of the editor: the modes, the special cards, then the capture bonuses. */
 private val EDITOR_TABS = listOf(
-    listOf(RuleGroup.CLASSIC, RuleGroup.RASCAL, RuleGroup.LOOT, RuleGroup.RASCAL_WAGER),
+    listOf(RuleGroup.CLASSIC, RuleGroup.RASCAL),
+    listOf(RuleGroup.LOOT, RuleGroup.RASCAL_WAGER),
     listOf(RuleGroup.CAPTURES),
+)
+
+private val EDITOR_TAB_TITLES = listOf(
+    R.string.rules_tab_modes,
+    R.string.rules_tab_cards,
+    R.string.rules_tab_captures,
 )
 
 private const val MAX_NAME_LENGTH = 30

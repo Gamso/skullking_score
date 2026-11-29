@@ -529,6 +529,9 @@
     <string name="rules_group_captures">Bônus de captura</string>
     <string name="rules_group_loot">Saque</string>
     <string name="rules_group_wager">Aposta do Patife de Roatan</string>
+    <string name="rules_tab_modes">Modos</string>
+    <string name="rules_tab_cards">Cartas especiais</string>
+    <string name="rules_tab_captures">Capturas</string>
     <string name="rule_classic_miss_penalty">Lance errado: −10 por vaza de diferença</string>
     <string name="rule_classic_zero_miss_penalty">Lance zero errado: −10 × cartas distribuídas</string>
     <string name="rule_classic_bonus_only_on_success">Bônus só se o lance for exato</string>

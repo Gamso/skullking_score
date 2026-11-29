@@ -529,6 +529,9 @@
     <string name="rules_group_captures">Bonificaciones por captura</string>
     <string name="rules_group_loot">Botín</string>
     <string name="rules_group_wager">Apuesta de Bribón de Roatán</string>
+    <string name="rules_tab_modes">Modos</string>
+    <string name="rules_tab_cards">Cartas especiales</string>
+    <string name="rules_tab_captures">Capturas</string>
     <string name="rule_classic_miss_penalty">Envite fallado: −10 por baza de diferencia</string>
     <string name="rule_classic_zero_miss_penalty">Envite cero fallado: −10 × cartas repartidas</string>
     <string name="rule_classic_bonus_only_on_success">Bonificaciones solo si se acierta el envite</string>

@@ -528,6 +528,9 @@
     <string name="rules_group_captures">Bonus de capture</string>
     <string name="rules_group_loot">Butin</string>
     <string name="rules_group_wager">Pari de Rascal de Roatan</string>
+    <string name="rules_tab_modes">Modes</string>
+    <string name="rules_tab_cards">Cartes spéciales</string>
+    <string name="rules_tab_captures">Captures</string>
     <string name="rule_classic_miss_penalty">Annonce ratée : −10 par pli d’écart</string>
     <string name="rule_classic_zero_miss_penalty">Zéro raté : −10 × cartes distribuées</string>
     <string name="rule_classic_bonus_only_on_success">Bonus seulement si l’annonce est réussie</string>

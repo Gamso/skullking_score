@@ -529,6 +529,9 @@
     <string name="rules_group_captures">Bonus di cattura</string>
     <string name="rules_group_loot">Bottino</string>
     <string name="rules_group_wager">Puntata di Farrell il Farabutto</string>
+    <string name="rules_tab_modes">Modalità</string>
+    <string name="rules_tab_cards">Carte speciali</string>
+    <string name="rules_tab_captures">Catture</string>
     <string name="rule_classic_miss_penalty">Previsione sbagliata: −10 per presa di scarto</string>
     <string name="rule_classic_zero_miss_penalty">Previsione zero sbagliata: −10 × carte distribuite</string>
     <string name="rule_classic_bonus_only_on_success">Bonus solo se la previsione è esatta</string>

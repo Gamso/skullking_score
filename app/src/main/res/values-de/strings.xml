@@ -528,6 +528,9 @@
     <string name="rules_group_captures">Fangboni</string>
     <string name="rules_group_loot">Beute</string>
     <string name="rules_group_wager">Einsatz von Rascal von Roatan</string>
+    <string name="rules_tab_modes">Modi</string>
+    <string name="rules_tab_cards">Sonderkarten</string>
+    <string name="rules_tab_captures">Fänge</string>
     <string name="rule_classic_miss_penalty">Verfehlte Ansage: −10 pro Stich Abweichung</string>
     <string name="rule_classic_zero_miss_penalty">Verfehlte Null-Ansage: −10 × ausgeteilte Karten</string>
     <string name="rule_classic_bonus_only_on_success">Boni nur bei erfüllter Ansage</string>
