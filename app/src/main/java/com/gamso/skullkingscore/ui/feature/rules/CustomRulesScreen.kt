@@ -108,6 +108,7 @@ fun CustomRulesScreen(onBack: () -> Unit, viewModel: CustomRulesViewModel = hilt
             onBack = onBack,
             onOpen = { editing = it.id },
             onCreate = { name -> viewModel.create(name)?.let { editing = it } },
+            onDelete = { viewModel.delete(it.id) },
         )
     } else {
         BackHandler { editing = null }
@@ -121,8 +122,13 @@ private fun RuleSetList(
     onBack: () -> Unit,
     onOpen: (CustomRuleSet) -> Unit,
     onCreate: (String) -> Unit,
+    onDelete: (CustomRuleSet) -> Unit,
 ) {
-    val newName = stringResource(R.string.rules_default_name, sets.size + 1)
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    // The first number no set uses yet: "My rules 3" is not given twice after a deletion.
+    val names = sets.map { it.name }.toSet()
+    val defaultNames = (1..CustomRuleSet.MAX + 1).map { stringResource(R.string.rules_default_name, it) }
+    val newName = defaultNames.first { it !in names }
     SkullScaffold(title = stringResource(R.string.rules_title), onBack = onBack) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -138,13 +144,21 @@ private fun RuleSetList(
             }
             items(sets, key = { it.id }) { set ->
                 Card(modifier = Modifier.fillMaxWidth().clickable { onOpen(set) }) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(set.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            rulesSummary(set.rules),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Row(
+                        modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+                            Text(set.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                rulesSummary(set.rules),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = { deleting = set.id }) {
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.rules_delete))
+                        }
                     }
                 }
             }
@@ -158,6 +172,28 @@ private fun RuleSetList(
             }
         }
     }
+    sets.firstOrNull { it.id == deleting }?.let { set ->
+        ConfirmDeleteDialog(
+            set = set,
+            onConfirm = {
+                deleting = null
+                onDelete(set)
+            },
+            onDismiss = { deleting = null },
+        )
+    }
+}
+
+/** Deleting a set never changes the games already played with it: the dialog says so. */
+@Composable
+private fun ConfirmDeleteDialog(set: CustomRuleSet, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.rules_delete_title, set.name)) },
+        text = { Text(stringResource(R.string.rules_delete_message)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.rules_delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /**
@@ -225,20 +261,14 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
         }
     }
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.rules_delete_title, set.name)) },
-            text = { Text(stringResource(R.string.rules_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    onBack()
-                    viewModel.delete(set.id)
-                }) { Text(stringResource(R.string.rules_delete)) }
+        ConfirmDeleteDialog(
+            set = set,
+            onConfirm = {
+                confirmDelete = false
+                onBack()
+                viewModel.delete(set.id)
             },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
-            },
+            onDismiss = { confirmDelete = false },
         )
     }
 }
