@@ -512,11 +512,11 @@
     <string name="settings_remember_setup">Mémoriser le paramétrage des parties</string>
     <string name="settings_remember_setup_desc">Une nouvelle partie reprend le mode de calcul et l’extension de la précédente.</string>
     <string name="rules_title">Règles personnalisées</string>
-    <string name="rules_intro">Jusqu’à %1$d jeux de règles. Dans chacun, décochez les points de règle officiels que vous n’appliquez pas. Tout coché = règles officielles.</string>
+    <string name="rules_intro">Jusqu’à %1$d jeux de règles. Dans chacun, désactivez les points de règle officiels que vous n’appliquez pas. Tout activé = règles officielles.</string>
     <string name="rules_new">Nouveau jeu de règles</string>
     <string name="rules_default_name">Mes règles %1$d</string>
     <string name="rules_name">Nom</string>
-    <string name="rules_editor_hint">Décochez un point de règle pour ne plus l’appliquer. Un point placé sous un point décoché est sans effet. Les parties déjà jouées gardent leurs règles.</string>
+    <string name="rules_editor_hint">Désactivez un point de règle pour ne plus l’appliquer. Un point placé sous un point désactivé est sans effet. Les parties déjà jouées gardent leurs règles.</string>
     <string name="rules_delete">Supprimer</string>
     <string name="rules_delete_title">Supprimer %1$s ?</string>
     <string name="rules_delete_message">Les parties déjà jouées avec ces règles les gardent.</string>

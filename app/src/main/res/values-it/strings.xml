@@ -513,11 +513,11 @@
     <string name="settings_remember_setup">Ricorda la configurazione della partita</string>
     <string name="settings_remember_setup_desc">Una nuova partita inizia con la modalità di punteggio e l’espansione della precedente.</string>
     <string name="rules_title">Regole personalizzate</string>
-    <string name="rules_intro">Fino a %1$d set di regole. In ciascuno, togli la spunta ai punti di regola ufficiali che non applicate. Tutto spuntato = regole ufficiali.</string>
+    <string name="rules_intro">Fino a %1$d set di regole. In ciascuno, disattiva i punti di regola ufficiali che non applicate. Tutto attivo = regole ufficiali.</string>
     <string name="rules_new">Nuovo set di regole</string>
     <string name="rules_default_name">Le mie regole %1$d</string>
     <string name="rules_name">Nome</string>
-    <string name="rules_editor_hint">Togli la spunta a un punto di regola per non applicarlo più. Un punto sotto uno senza spunta non ha effetto. Le partite già giocate mantengono le loro regole.</string>
+    <string name="rules_editor_hint">Disattiva un punto di regola per non applicarlo più. Un punto sotto uno disattivato non ha effetto. Le partite già giocate mantengono le loro regole.</string>
     <string name="rules_delete">Elimina</string>
     <string name="rules_delete_title">Eliminare %1$s?</string>
     <string name="rules_delete_message">Le partite già giocate con queste regole le mantengono.</string>

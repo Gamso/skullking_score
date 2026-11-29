@@ -512,11 +512,11 @@
     <string name="settings_remember_setup">Spieleinstellungen merken</string>
     <string name="settings_remember_setup_desc">Eine neue Partie startet mit dem Wertungsmodus und der Erweiterung der vorherigen.</string>
     <string name="rules_title">Eigene Regeln</string>
-    <string name="rules_intro">Bis zu %1$d Regelsätze. Entferne in jedem die Haken bei den offiziellen Regelpunkten, die ihr nicht spielt. Alles angehakt = offizielle Regeln.</string>
+    <string name="rules_intro">Bis zu %1$d Regelsätze. Schalte in jedem die offiziellen Regelpunkte aus, die ihr nicht spielt. Alles eingeschaltet = offizielle Regeln.</string>
     <string name="rules_new">Neuer Regelsatz</string>
     <string name="rules_default_name">Meine Regeln %1$d</string>
     <string name="rules_name">Name</string>
-    <string name="rules_editor_hint">Entferne den Haken bei einem Regelpunkt, um ihn nicht mehr anzuwenden. Ein Punkt unter einem nicht angehakten Punkt hat keine Wirkung. Bereits gespielte Partien behalten ihre Regeln.</string>
+    <string name="rules_editor_hint">Schalte einen Regelpunkt aus, um ihn nicht mehr anzuwenden. Ein Punkt unter einem ausgeschalteten Punkt hat keine Wirkung. Bereits gespielte Partien behalten ihre Regeln.</string>
     <string name="rules_delete">Löschen</string>
     <string name="rules_delete_title">%1$s löschen?</string>
     <string name="rules_delete_message">Bereits mit diesen Regeln gespielte Partien behalten sie.</string>

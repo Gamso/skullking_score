@@ -512,11 +512,11 @@
     <string name="settings_remember_setup">Remember the game setup</string>
     <string name="settings_remember_setup_desc">A new game starts with the scoring mode and expansion of the previous one.</string>
     <string name="rules_title">Custom rules</string>
-    <string name="rules_intro">Up to %1$d sets of rules. In each one, uncheck the official rule points you do not play with. Everything checked means the official rules.</string>
+    <string name="rules_intro">Up to %1$d sets of rules. In each one, turn off the official rule points you do not play with. Everything on means the official rules.</string>
     <string name="rules_new">New set of rules</string>
     <string name="rules_default_name">My rules %1$d</string>
     <string name="rules_name">Name</string>
-    <string name="rules_editor_hint">Uncheck a rule point to stop applying it. A point under an unchecked one has no effect. Games already played keep their rules.</string>
+    <string name="rules_editor_hint">Turn a rule point off to stop applying it. A point under one that is off has no effect. Games already played keep their rules.</string>
     <string name="rules_delete">Delete</string>
     <string name="rules_delete_title">Delete %1$s?</string>
     <string name="rules_delete_message">Games already played with these rules keep them.</string>

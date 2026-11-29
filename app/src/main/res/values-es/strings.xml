@@ -513,11 +513,11 @@
     <string name="settings_remember_setup">Recordar la configuración de la partida</string>
     <string name="settings_remember_setup_desc">Una partida nueva empieza con el modo de puntuación y la expansión de la anterior.</string>
     <string name="rules_title">Reglas personalizadas</string>
-    <string name="rules_intro">Hasta %1$d conjuntos de reglas. En cada uno, desmarca los puntos de regla oficiales que no aplicáis. Todo marcado = reglas oficiales.</string>
+    <string name="rules_intro">Hasta %1$d conjuntos de reglas. En cada uno, desactiva los puntos de regla oficiales que no aplicáis. Todo activado = reglas oficiales.</string>
     <string name="rules_new">Nuevo conjunto de reglas</string>
     <string name="rules_default_name">Mis reglas %1$d</string>
     <string name="rules_name">Nombre</string>
-    <string name="rules_editor_hint">Desmarca un punto de regla para dejar de aplicarlo. Un punto debajo de uno desmarcado no tiene efecto. Las partidas ya jugadas conservan sus reglas.</string>
+    <string name="rules_editor_hint">Desactiva un punto de regla para dejar de aplicarlo. Un punto debajo de uno desactivado no tiene efecto. Las partidas ya jugadas conservan sus reglas.</string>
     <string name="rules_delete">Eliminar</string>
     <string name="rules_delete_title">¿Eliminar %1$s?</string>
     <string name="rules_delete_message">Las partidas ya jugadas con estas reglas las conservan.</string>

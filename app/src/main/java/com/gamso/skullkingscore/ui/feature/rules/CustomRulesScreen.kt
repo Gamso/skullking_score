@@ -16,13 +16,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -243,19 +243,19 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
 
 @Composable
 private fun RulePointRow(point: RulePoint, rules: HouseRules, onChange: (Boolean) -> Unit) {
-    // Unchecked only when the point itself is off: a point under an unchecked one keeps its box, greyed.
+    // Off only when the point itself is off: a point under one that is off keeps its switch, greyed.
     val checked = point !in rules.disabled
     val enabled = point.parent?.let { rules.isOn(it) } ?: true
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(start = if (point.parent != null) INDENT.dp else 0.dp),
+            .padding(start = if (point.parent != null) INDENT.dp else 0.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = onChange, enabled = enabled)
         Text(
             ruleLabel(point),
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = when {
                 !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
@@ -263,6 +263,7 @@ private fun RulePointRow(point: RulePoint, rules: HouseRules, onChange: (Boolean
                 else -> MaterialTheme.colorScheme.onSurface
             },
         )
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
