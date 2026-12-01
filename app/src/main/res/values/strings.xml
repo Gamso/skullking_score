@@ -206,6 +206,9 @@
     <string name="finish_round_not_counted">The round in progress is not counted.</string>
     <string name="scoreboard_reopen_last">Reopen the last round</string>
     <string name="scoreboard_edit_order">Edit the player order</string>
+    <string name="scoreboard_choose_dealer">Change the dealer</string>
+    <string name="dealer_title">Dealer of round %1$d</string>
+    <string name="dealer_message">The dealers of the next rounds follow from this one, around the table.</string>
     <string name="order_title">Player order</string>
     <string name="order_message">Order around the table. The dealer of the current round stays the same, the new order applies from there.</string>
     <string name="order_up">Move %1$s up</string>

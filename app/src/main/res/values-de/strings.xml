@@ -206,6 +206,9 @@
     <string name="finish_round_not_counted">Die laufende Runde wird nicht gezählt.</string>
     <string name="scoreboard_reopen_last">Letzte Runde wieder öffnen</string>
     <string name="scoreboard_edit_order">Spielerreihenfolge ändern</string>
+    <string name="scoreboard_choose_dealer">Geber ändern</string>
+    <string name="dealer_title">Geber der Runde %1$d</string>
+    <string name="dealer_message">Die Geber der nächsten Runden folgen ab ihm reihum am Tisch.</string>
     <string name="order_title">Spielerreihenfolge</string>
     <string name="order_message">Reihenfolge am Tisch. Der Geber der laufenden Runde bleibt gleich, die neue Reihenfolge gilt ab ihm.</string>
     <string name="order_up">%1$s nach oben</string>

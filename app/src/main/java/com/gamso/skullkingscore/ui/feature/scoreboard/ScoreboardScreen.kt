@@ -68,6 +68,7 @@ import com.gamso.skullkingscore.domain.model.GameStatus
 import com.gamso.skullkingscore.domain.model.Player
 import com.gamso.skullkingscore.domain.model.ScoredGame
 import com.gamso.skullkingscore.domain.model.ScoredRound
+import com.gamso.skullkingscore.domain.model.currentRoundNumber
 import com.gamso.skullkingscore.domain.model.nextStep
 import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
@@ -156,8 +157,8 @@ fun ScoreboardScreen(
     var selectedIds by rememberSaveable { mutableStateOf<Pair<Long, Long>?>(null) }
     val selected = scored?.cell(selectedIds)
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
-    var changeMode by rememberSaveable { mutableStateOf(false) }
-    var editOrder by rememberSaveable { mutableStateOf(false) }
+    // The correction dialog open, if any.
+    var correction by rememberSaveable { mutableStateOf<Correction?>(null) }
     // Ranking first: it is what the players look for between two rounds.
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val sidePanel = rememberWidthClass() == WidthClass.EXPANDED
@@ -183,8 +184,7 @@ fun ScoreboardScreen(
                 GameMenu(
                     canReopen = lastRound?.isScored == true,
                     onReopen = { viewModel.reopenLastRound(onEditRound) },
-                    onChangeMode = { changeMode = true },
-                    onEditOrder = { editOrder = true },
+                    onCorrection = { correction = it },
                     onFinish = { confirmFinish = true },
                 )
             }
@@ -259,7 +259,7 @@ fun ScoreboardScreen(
         RoundDetailDialog(
             round = round,
             player = player,
-            rulesName = scored?.game?.rulesName,
+            rulesName = scored.game.rulesName,
             canEdit = game?.status == GameStatus.IN_PROGRESS,
             onCorrect = {
                 selectedIds = null
@@ -269,15 +269,7 @@ fun ScoreboardScreen(
         )
     }
 
-    if (game != null && inProgress) {
-        CorrectionDialogs(
-            game = game,
-            changeMode = changeMode,
-            editOrder = editOrder,
-            onDismissChangeMode = { changeMode = false },
-            onDismissEditOrder = { editOrder = false },
-        )
-    }
+    CorrectionDialog(correction, scored.takeIf { inProgress }, onDismiss = { correction = null })
 
     if (confirmFinish) {
         FinishDialog(
@@ -290,17 +282,18 @@ fun ScoreboardScreen(
     }
 }
 
-/** The dialogs of the corrections of a game in progress. */
+/** The corrections of a game in progress, from the menu of the scoreboard. */
+private enum class Correction { MODE, ORDER, DEALER }
+
 @Composable
-private fun CorrectionDialogs(
-    game: Game,
-    changeMode: Boolean,
-    editOrder: Boolean,
-    onDismissChangeMode: () -> Unit,
-    onDismissEditOrder: () -> Unit,
-) {
-    if (changeMode) ChangeModeDialog(game = game, onDismiss = onDismissChangeMode)
-    if (editOrder) PlayerOrderDialog(players = game.players, onDismiss = onDismissEditOrder)
+private fun CorrectionDialog(correction: Correction?, scored: ScoredGame?, onDismiss: () -> Unit) {
+    if (correction == null || scored == null) return
+    val game = scored.game
+    when (correction) {
+        Correction.MODE -> ChangeModeDialog(game = game, onDismiss = onDismiss)
+        Correction.ORDER -> PlayerOrderDialog(players = game.players, onDismiss = onDismiss)
+        Correction.DEALER -> DealerDialog(game, scored.details.currentRoundNumber(), onDismiss = onDismiss)
+    }
 }
 
 @Composable
@@ -319,8 +312,7 @@ private fun FinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private fun GameMenu(
     canReopen: Boolean,
     onReopen: () -> Unit,
-    onChangeMode: () -> Unit,
-    onEditOrder: () -> Unit,
+    onCorrection: (Correction) -> Unit,
     onFinish: () -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
@@ -341,14 +333,21 @@ private fun GameMenu(
             text = { Text(stringResource(R.string.scoreboard_change_mode)) },
             onClick = {
                 menuOpen = false
-                onChangeMode()
+                onCorrection(Correction.MODE)
             },
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.scoreboard_edit_order)) },
             onClick = {
                 menuOpen = false
-                onEditOrder()
+                onCorrection(Correction.ORDER)
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.scoreboard_choose_dealer)) },
+            onClick = {
+                menuOpen = false
+                onCorrection(Correction.DEALER)
             },
         )
         DropdownMenuItem(

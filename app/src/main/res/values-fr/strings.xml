@@ -206,6 +206,9 @@
     <string name="finish_round_not_counted">La manche en cours n’est pas comptée.</string>
     <string name="scoreboard_reopen_last">Rouvrir la dernière manche</string>
     <string name="scoreboard_edit_order">Modifier l’ordre des joueurs</string>
+    <string name="scoreboard_choose_dealer">Changer le donneur</string>
+    <string name="dealer_title">Donneur de la manche %1$d</string>
+    <string name="dealer_message">Les donneurs des manches suivantes suivent à partir de lui, autour de la table.</string>
     <string name="order_title">Ordre des joueurs</string>
     <string name="order_message">Ordre autour de la table. Le donneur de la manche en cours reste le même, le nouvel ordre s’applique à partir de lui.</string>
     <string name="order_up">Monter %1$s</string>

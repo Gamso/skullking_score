@@ -178,6 +178,12 @@ sealed interface GameStep {
     data object Finished : GameStep
 }
 
+/** Number of the round in progress, or of the next round when the last one is validated. */
+fun GameDetails.currentRoundNumber(): Int {
+    val last = rounds.lastOrNull()?.round
+    return if (last != null && last.phase != RoundPhase.SCORED) last.number else rounds.size + 1
+}
+
 fun GameDetails.nextStep(): GameStep {
     if (game.status == GameStatus.FINISHED) return GameStep.Finished
     val last = rounds.lastOrNull()?.round ?: return GameStep.Prepare(1)
