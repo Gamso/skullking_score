@@ -40,6 +40,7 @@ import com.gamso.skullkingscore.R
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.BonusType
 import com.gamso.skullkingscore.core.ExpansionCard
+import com.gamso.skullkingscore.core.Pirate
 import com.gamso.skullkingscore.core.RoundWarning
 import com.gamso.skullkingscore.core.ScoreBreakdown
 import com.gamso.skullkingscore.core.ScoringMode
@@ -49,6 +50,7 @@ import com.gamso.skullkingscore.domain.model.PlayerRound
 import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.model.ScoredGame
 import com.gamso.skullkingscore.domain.model.ScoredRound
+import com.gamso.skullkingscore.domain.model.Trick
 import com.gamso.skullkingscore.domain.model.TrickDraft
 import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
@@ -119,6 +121,14 @@ class ResultsViewModel @Inject constructor(
         update(playerId) { it.copy(tricks = (it.tricks + step).coerceIn(0, cards)) }
     }
 
+    /**
+     * Changes the bid made at the start of the round, for a round entered trick by trick: the Harry the Giant
+     * adjustments of the tricks still apply to it.
+     */
+    fun stepBid(playerId: Long, step: Int) {
+        viewModelScope.launch { edit.stepBid(gameId, roundId, playerId, step) }
+    }
+
     /** Bid correction after the fact (Harry the Giant: +/-1), [step] added to the stored bid. */
     fun stepFinalBid(playerId: Long, step: Int) {
         val cards = cards ?: return
@@ -158,6 +168,14 @@ class ResultsViewModel @Inject constructor(
 
     fun cancelDavyJones(id: Long) {
         viewModelScope.launch { edit.cancelDavyJones(gameId, id) }
+    }
+
+    /** Fixes the change of bid made with Harry the Giant in [trick]: the final bid and the scores follow. */
+    fun setHarryAdjustment(trick: Trick, delta: Int) {
+        if (trick.bidAdjustment == delta) return
+        viewModelScope.launch {
+            edit.recordTrick(gameId, roundId, trick.number, trick.toDraft().copy(bidAdjustment = delta))
+        }
     }
 
     /** Corrects trick [number] (and records the events added in the dialog) like during play. */
@@ -266,6 +284,7 @@ fun ResultsScreen(
                             expansion = game.expansionCards,
                             cannonballAvailable = game.mode == ScoringMode.CANNONBALL,
                             viewModel = viewModel,
+                            tricks = details.tricks,
                         )
                     }
                 }
@@ -391,8 +410,16 @@ private fun PlayerPage(
     expansion: Set<ExpansionCard>,
     cannonballAvailable: Boolean,
     viewModel: ResultsViewModel,
+    tricks: List<Trick>,
 ) {
     val failed = !breakdown.success
+    // Entered trick by trick: the bid shown is the one made at the start, Harry the Giant adjusts it in the tricks.
+    val byTricks = tricks.isNotEmpty()
+    // The tricks this player won with Harry the Giant (or with an adjustment, First Mate Con): kept even at 0, so a
+    // wrong +1 / −1 can be set back.
+    val harry = tricks.filter {
+        it.winnerId == player.id && (it.winningPirate == Pirate.HARRY || it.bidAdjustment != 0)
+    }
     val gap = entry.tricks - entry.effectiveBid
     // Header: the bid status replaces the "bid · tricks" reminder, already visible in the counters below.
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -426,10 +453,10 @@ private fun PlayerPage(
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         LabeledStepper(
             label = stringResource(R.string.results_final_bid),
-            value = entry.effectiveBid,
+            value = if (byTricks) entry.bid else entry.effectiveBid,
             range = 0..cards,
             modifier = Modifier.weight(1f),
-        ) { viewModel.stepFinalBid(player.id, it) }
+        ) { if (byTricks) viewModel.stepBid(player.id, it) else viewModel.stepFinalBid(player.id, it) }
         LabeledStepper(
             label = stringResource(R.string.results_tricks),
             value = entry.tricks,
@@ -437,7 +464,9 @@ private fun PlayerPage(
             modifier = Modifier.weight(1f),
         ) { viewModel.stepTricks(player.id, it) }
     }
-    if (entry.effectiveBid != entry.bid) {
+    // Harry the Giant won a trick for this player: the change of bid and the trick, then the final bid.
+    HarryAdjustments(harry, entry.effectiveBid, onSet = viewModel::setHarryAdjustment)
+    if (!byTricks && entry.effectiveBid != entry.bid) {
         Text(
             stringResource(R.string.results_initial_bid, entry.bid),
             style = MaterialTheme.typography.bodySmall,
@@ -526,5 +555,31 @@ private fun CannonballRow(checked: Boolean, onChange: (Boolean) -> Unit) {
             )
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** The tricks won with Harry the Giant: the trick and the final bid, with −1 / 0 / +1 to fix the change of bid. */
+@Composable
+private fun HarryAdjustments(harry: List<Trick>, finalBid: Int, onSet: (Trick, Int) -> Unit) {
+    harry.forEach { trick ->
+        Text(
+            "🗿 " + stringResource(R.string.results_harry_trick, trick.number, finalBid),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        // The change of bid can be fixed here: the trick is recorded again with it.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(-1, 0, 1).forEach { delta ->
+                CompactChip(
+                    text = when {
+                        delta > 0 -> "+1"
+                        delta < 0 -> "−1"
+                        else -> stringResource(R.string.trick_harry_none)
+                    },
+                    selected = trick.bidAdjustment == delta,
+                    onClick = { onSet(trick, delta) },
+                )
+            }
+        }
     }
 }
