@@ -96,6 +96,9 @@
     <string name="bids_cards">Cartas distribuídas</string>
 
     <string name="play_bids_reminder">Lances</string>
+    <string name="play_bids_edit">Mudar os lances</string>
+    <string name="play_bids_edit_done">Pronto</string>
+    <string name="play_bids_harry">%1$d depois de Harry, o Gigante</string>
     <string name="play_bid_chip">Lance %1$d</string>
     <string name="play_live_events">Eventos ao vivo</string>
     <!-- Live tricks -->
@@ -504,6 +507,7 @@
     <string name="trick_destroyed_button">Vaza destruída</string>
     <string name="trick_loot_by">💰 Saque jogado por %1$s</string>
     <string name="results_initial_bid">Lance inicial: %1$d (alterado pelo Harry)</string>
+    <string name="results_harry_trick">Harry, o Gigante, vaza %1$d: lance final %2$d</string>
     <string name="results_bid_made">Lance cumprido</string>
     <string name="results_bid_missed_over">Lance errado: %1$d vaza(s) a mais</string>
     <string name="results_bid_missed_under">Lance errado: %1$d vaza(s) a menos</string>

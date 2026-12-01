@@ -137,6 +137,23 @@ class PlayViewModel @Inject constructor(
         }
     }
 
+    /** Changes a bid during play: a bid entered wrong can be fixed before the end of the round. */
+    fun stepBid(playerId: Long, step: Int) {
+        val name = state.value?.scored?.game?.players?.firstOrNull { it.id == playerId }?.name.orEmpty()
+        viewModelScope.launch {
+            val (before, after) = edit.stepBid(gameId, roundId, playerId, step) ?: return@launch
+            if (before == after) return@launch
+            undoRedo.record(
+                UndoAction(
+                    UndoKind.BID,
+                    name,
+                    undo = { edit.setBid(gameId, roundId, playerId, before) },
+                    redo = { edit.setBid(gameId, roundId, playerId, after) },
+                ),
+            )
+        }
+    }
+
     fun setDealer(player: Player) {
         val game = state.value?.scored?.game ?: return
         val number = state.value?.round?.round?.number ?: return
@@ -265,7 +282,7 @@ fun PlayScreen(
                 recordedEvents = trickEventLines(details, number, game.players.associate { it.id to it.name }),
                 roundState = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BidsReminder(game.players, details)
+                        BidsReminder(game.players, details, onStepBid = viewModel::stepBid)
                         RoundProgress(current, viewModel, onEditTrick = { editing = it }, inDialog = true)
                     }
                 },
@@ -309,7 +326,7 @@ private fun PlayContent(
     val wide = rememberWidthClass() != WidthClass.COMPACT
     val reminder: @Composable ColumnScope.() -> Unit = {
         DealerLine(game, details.round.number, onChoose = viewModel::setDealer)
-        BidsReminder(game.players, details)
+        BidsReminder(game.players, details, onStepBid = viewModel::stepBid)
     }
     val tricksAndEvents: @Composable ColumnScope.() -> Unit = {
         RoundProgress(state, viewModel, onEditTrick)

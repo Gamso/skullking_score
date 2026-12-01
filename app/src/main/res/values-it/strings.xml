@@ -96,6 +96,9 @@
     <string name="bids_cards">Carte distribuite</string>
 
     <string name="play_bids_reminder">Previsioni</string>
+    <string name="play_bids_edit">Modifica le previsioni</string>
+    <string name="play_bids_edit_done">Fatto</string>
+    <string name="play_bids_harry">%1$d dopo Harry il Gigante</string>
     <string name="play_bid_chip">Previsione %1$d</string>
     <string name="play_live_events">Eventi in diretta</string>
     <!-- Live tricks -->
@@ -504,6 +507,7 @@
     <string name="trick_destroyed_button">Presa distrutta</string>
     <string name="trick_loot_by">💰 Bottino giocato da %1$s</string>
     <string name="results_initial_bid">Previsione iniziale: %1$d (modificata da Harry)</string>
+    <string name="results_harry_trick">Harry il Gigante, presa %1$d: previsione finale %2$d</string>
     <string name="results_bid_made">Previsione azzeccata</string>
     <string name="results_bid_missed_over">Previsione sbagliata: %1$d presa/e in più</string>
     <string name="results_bid_missed_under">Previsione sbagliata: %1$d presa/e in meno</string>
