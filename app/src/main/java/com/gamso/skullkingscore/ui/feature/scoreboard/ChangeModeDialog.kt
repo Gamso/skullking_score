@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,7 +34,6 @@ import com.gamso.skullkingscore.domain.model.Game
 import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
 import com.gamso.skullkingscore.domain.usecase.ChangeModeUseCase
-import com.gamso.skullkingscore.ui.components.ExpansionChoice
 import com.gamso.skullkingscore.ui.components.SectionTitle
 import com.gamso.skullkingscore.ui.descriptionRes
 import com.gamso.skullkingscore.ui.labelRes
@@ -80,16 +80,14 @@ fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeVie
     // KEEP, OFFICIAL or the id of a saved set.
     val initial = if (game.rules.isOfficial) OFFICIAL else KEEP
     var rules by rememberSaveable { mutableStateOf(initial) }
-    // The expansion, kept as the names of its cards (saveable): the cards chosen stay when it is turned off.
+    // The expansion, on or off. Turned on, it plays with the cards of the game, or all those available for the
+    // number of players when the game had none.
     var expansionOn by rememberSaveable { mutableStateOf(game.expansionCards.isNotEmpty()) }
-    var cardNames by rememberSaveable {
-        mutableStateOf(
-            game.expansionCards.ifEmpty { ExpansionCard.entries.toSet() }.joinToString(",") { it.name },
-        )
+    val expansion = when {
+        !expansionOn -> emptySet()
+        game.expansionCards.isNotEmpty() -> game.expansionCards
+        else -> ExpansionCard.entries.filter { it.availableFor(game.players.size) }.toSet()
     }
-    val cards = cardNames.split(",").mapNotNull { name -> ExpansionCard.entries.firstOrNull { it.name == name } }
-        .toSet()
-    val expansion = if (expansionOn) cards.filter { it.availableFor(game.players.size) }.toSet() else emptySet()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mode_change_title)) },
@@ -135,13 +133,17 @@ fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeVie
                     )
                 }
                 SectionTitle(stringResource(R.string.setup_expansion))
-                ExpansionChoice(
-                    enabled = expansionOn,
-                    cards = cards,
-                    onEnabled = { expansionOn = it },
-                    onCard = { card, on -> cardNames = (if (on) cards + card else cards - card).joinToString(",") },
-                    playerCount = game.players.size,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { expansionOn = !expansionOn },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.setup_expansion_switch),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Switch(checked = expansionOn, onCheckedChange = { expansionOn = it })
+                }
             }
         },
         confirmButton = {
