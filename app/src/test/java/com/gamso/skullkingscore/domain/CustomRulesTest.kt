@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.domain
 
 import androidx.lifecycle.SavedStateHandle
 import com.gamso.skullkingscore.core.Bonus
+import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.RulePoint
 import com.gamso.skullkingscore.core.ScoringMode
@@ -164,5 +165,35 @@ class CustomRulesTest {
         // Each game is scored with its own rules.
         assertEquals(50.0, GameScoreCalculator.calculate(all[0]).totals[ann.id])
         assertEquals(20.0, GameScoreCalculator.calculate(all[1]).totals[ann.id])
+    }
+
+    @Test
+    fun `a set brings its expansion to the game setup`() = runTest {
+        val withSevens = CustomRuleSet("s1", "Sevens", HouseRules.OFFICIAL, expansion = setOf(ExpansionCard.SEVENS))
+        val without = CustomRuleSet("s2", "Base", HouseRules.OFFICIAL)
+        val settings = FakeSettingsRepository(AppSettings(ruleSets = listOf(withSevens, without)))
+        val games = FakeGameRepository(listOf(ann, bob))
+        val viewModel = SetupViewModel(SavedStateHandle(), FakePlayerRepository(listOf(ann, bob)), games, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+
+        viewModel.setRules("s1")
+        assertTrue(viewModel.state.value.expansionEnabled)
+        assertEquals(setOf(ExpansionCard.SEVENS), viewModel.state.value.chosenCards)
+
+        viewModel.setRules("s2")
+        assertFalse(viewModel.state.value.expansionEnabled)
+    }
+
+    @Test
+    fun `the expansion of a set is turned on with all its cards, and saved`() {
+        val settings = FakeSettingsRepository()
+        val viewModel = CustomRulesViewModel(settings)
+        val id = checkNotNull(viewModel.create("Rules"))
+        viewModel.setExpansionOn(id, on = true)
+        viewModel.setCard(id, ExpansionCard.SEVENS, on = false)
+        val expected = ExpansionCard.entries.toSet() - ExpansionCard.SEVENS
+        assertEquals(expected, settings.settings.value.ruleSets.single().expansion)
+        viewModel.setExpansionOn(id, on = false)
+        assertTrue(settings.settings.value.ruleSets.single().expansion.isEmpty())
     }
 }

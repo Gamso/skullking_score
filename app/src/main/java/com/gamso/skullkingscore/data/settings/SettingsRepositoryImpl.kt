@@ -75,15 +75,32 @@ class SettingsRepositoryImpl(context: Context, fileName: String) : SettingsRepos
 
     /** One saved set of custom rules, as stored: the points turned off by name. */
     @Serializable
-    private data class StoredRuleSet(val id: String, val name: String, val disabled: String = "")
+    private data class StoredRuleSet(
+        val id: String,
+        val name: String,
+        val disabled: String = "",
+        val expansion: String = "",
+    )
 
-    private fun encodeRuleSets(sets: List<CustomRuleSet>): String =
-        json.encodeToString(sets.map { StoredRuleSet(it.id, it.name, it.rules.encode()) })
+    private fun encodeRuleSets(sets: List<CustomRuleSet>): String = json.encodeToString(
+        sets.map { set ->
+            StoredRuleSet(set.id, set.name, set.rules.encode(), set.expansion.joinToString(SEPARATOR) { it.name })
+        },
+    )
 
     /** A file that cannot be read gives no set: the sets are only a convenience, the games keep their copy. */
     private fun decodeRuleSets(text: String?): List<CustomRuleSet> = text?.let {
         runCatching { json.decodeFromString<List<StoredRuleSet>>(it) }.getOrNull()
-    }.orEmpty().take(CustomRuleSet.MAX).map { CustomRuleSet(it.id, it.name, HouseRules.decode(it.disabled)) }
+    }.orEmpty().take(CustomRuleSet.MAX).map { stored ->
+        CustomRuleSet(
+            id = stored.id,
+            name = stored.name,
+            rules = HouseRules.decode(stored.disabled),
+            expansion = stored.expansion.split(SEPARATOR)
+                .mapNotNull { name -> ExpansionCard.entries.firstOrNull { it.name == name } }
+                .toSet(),
+        )
+    }
 
     private companion object {
         const val FILE = "settings"

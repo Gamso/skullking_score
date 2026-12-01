@@ -523,6 +523,11 @@
     <string name="rules_official">Official rules</string>
     <string name="rules_summary_official">Same as the official rules</string>
     <string name="rules_summary_off">Not applied: %1$s</string>
+    <string name="rules_expansion_off">Without the expansion</string>
+    <plurals name="rules_expansion_on">
+        <item quantity="one">With the expansion (%1$d card)</item>
+        <item quantity="other">With the expansion (%1$d cards)</item>
+    </plurals>
     <string name="rules_group_classic">Classic</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Capture bonuses</string>
@@ -531,6 +536,8 @@
     <string name="rules_tab_modes">Modes</string>
     <string name="rules_tab_cards">Special cards</string>
     <string name="rules_tab_captures">Captures</string>
+    <string name="rules_tab_expansion">Expansion</string>
+    <string name="rules_expansion_hint">Choosing these rules for a new game sets its expansion, which can still be changed.</string>
     <string name="rule_classic_miss_penalty">Missed bid: −10 per trick of difference</string>
     <string name="rule_classic_zero_miss_penalty">Missed zero bid: −10 × cards dealt</string>
     <string name="rule_classic_bonus_only_on_success">Bonuses only when the bid is made</string>
