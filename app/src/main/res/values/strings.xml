@@ -511,6 +511,7 @@
     <string name="tab_ranking">Ranking</string>
     <string name="ranking_gap">%1$s behind</string>
     <string name="ranking_last_round">last round %1$s</string>
+    <string name="ranking_last_round_split">bid %1$s · bonus %2$s</string>
     <string name="setup_drag_handle">Drag to reorder</string>
     <string name="trick_events">Trick events</string>
     <string name="settings_remember_setup">Remember the game setup</string>

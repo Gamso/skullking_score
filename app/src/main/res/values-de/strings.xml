@@ -511,6 +511,7 @@
     <string name="tab_ranking">Rangliste</string>
     <string name="ranking_gap">%1$s zurück</string>
     <string name="ranking_last_round">letzte Runde %1$s</string>
+    <string name="ranking_last_round_split">Ansage %1$s · Boni %2$s</string>
     <string name="setup_drag_handle">Zum Umsortieren ziehen</string>
     <string name="trick_events">Stichereignisse</string>
     <string name="settings_remember_setup">Spieleinstellungen merken</string>

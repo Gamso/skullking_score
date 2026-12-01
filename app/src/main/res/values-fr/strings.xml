@@ -511,6 +511,7 @@
     <string name="tab_ranking">Classement</string>
     <string name="ranking_gap">%1$s pts du 1er</string>
     <string name="ranking_last_round">dern. manche %1$s</string>
+    <string name="ranking_last_round_split">annonce %1$s · bonus %2$s</string>
     <string name="setup_drag_handle">Glisser pour déplacer</string>
     <string name="trick_events">Événements du pli</string>
     <string name="settings_remember_setup">Mémoriser le paramétrage des parties</string>

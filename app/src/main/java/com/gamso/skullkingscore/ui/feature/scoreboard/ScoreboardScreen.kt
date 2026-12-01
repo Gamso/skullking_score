@@ -384,12 +384,12 @@ private fun RankingTab(scored: ScoredGame) {
     ) {
         scored.ranking.forEach { entry ->
             val gap = leader - entry.total
-            val lastPoints = last?.breakdowns?.get(entry.player.id)?.total
+            val lastRound = last?.breakdowns?.get(entry.player.id)
             RankRow(
                 entry,
                 subtitle = stringResource(R.string.ranking_gap, formatScore(gap)).takeIf { gap > 0 },
                 dense = true,
-                lastRoundPoints = lastPoints,
+                lastRound = lastRound,
             )
         }
     }

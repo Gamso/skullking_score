@@ -512,6 +512,7 @@
     <string name="tab_ranking">Clasificación</string>
     <string name="ranking_gap">%1$s por detrás</string>
     <string name="ranking_last_round">última ronda %1$s</string>
+    <string name="ranking_last_round_split">envite %1$s · bonificaciones %2$s</string>
     <string name="setup_drag_handle">Arrastra para reordenar</string>
     <string name="trick_events">Eventos de la baza</string>
     <string name="settings_remember_setup">Recordar la configuración de la partida</string>
