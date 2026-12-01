@@ -49,6 +49,7 @@ import com.gamso.skullkingscore.domain.model.PlayerRound
 import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.model.ScoredGame
 import com.gamso.skullkingscore.domain.model.ScoredRound
+import com.gamso.skullkingscore.domain.model.Trick
 import com.gamso.skullkingscore.domain.model.TrickDraft
 import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
@@ -117,6 +118,14 @@ class ResultsViewModel @Inject constructor(
     fun stepTricks(playerId: Long, step: Int) {
         val cards = cards ?: return
         update(playerId) { it.copy(tricks = (it.tricks + step).coerceIn(0, cards)) }
+    }
+
+    /**
+     * Changes the bid made at the start of the round, for a round entered trick by trick: the Harry the Giant
+     * adjustments of the tricks still apply to it.
+     */
+    fun stepBid(playerId: Long, step: Int) {
+        viewModelScope.launch { edit.stepBid(gameId, roundId, playerId, step) }
     }
 
     /** Bid correction after the fact (Harry the Giant: +/-1), [step] added to the stored bid. */
@@ -266,6 +275,7 @@ fun ResultsScreen(
                             expansion = game.expansionCards,
                             cannonballAvailable = game.mode == ScoringMode.CANNONBALL,
                             viewModel = viewModel,
+                            tricks = details.tricks,
                         )
                     }
                 }
@@ -391,8 +401,12 @@ private fun PlayerPage(
     expansion: Set<ExpansionCard>,
     cannonballAvailable: Boolean,
     viewModel: ResultsViewModel,
+    tricks: List<Trick>,
 ) {
     val failed = !breakdown.success
+    // Entered trick by trick: the bid shown is the one made at the start, Harry the Giant adjusts it in the tricks.
+    val byTricks = tricks.isNotEmpty()
+    val harry = tricks.filter { it.winnerId == player.id && it.bidAdjustment != 0 }
     val gap = entry.tricks - entry.effectiveBid
     // Header: the bid status replaces the "bid · tricks" reminder, already visible in the counters below.
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -426,10 +440,10 @@ private fun PlayerPage(
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         LabeledStepper(
             label = stringResource(R.string.results_final_bid),
-            value = entry.effectiveBid,
+            value = if (byTricks) entry.bid else entry.effectiveBid,
             range = 0..cards,
             modifier = Modifier.weight(1f),
-        ) { viewModel.stepFinalBid(player.id, it) }
+        ) { if (byTricks) viewModel.stepBid(player.id, it) else viewModel.stepFinalBid(player.id, it) }
         LabeledStepper(
             label = stringResource(R.string.results_tricks),
             value = entry.tricks,
@@ -437,7 +451,20 @@ private fun PlayerPage(
             modifier = Modifier.weight(1f),
         ) { viewModel.stepTricks(player.id, it) }
     }
-    if (entry.effectiveBid != entry.bid) {
+    // Harry the Giant won a trick for this player: the change of bid and the trick, then the final bid.
+    harry.forEach { trick ->
+        Text(
+            "🗿 " + stringResource(
+                R.string.results_harry_line,
+                if (trick.bidAdjustment > 0) "+${trick.bidAdjustment}" else "−${-trick.bidAdjustment}",
+                trick.number,
+                entry.effectiveBid,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (!byTricks && entry.effectiveBid != entry.bid) {
         Text(
             stringResource(R.string.results_initial_bid, entry.bid),
             style = MaterialTheme.typography.bodySmall,

@@ -504,6 +504,7 @@
     <string name="trick_destroyed_button">Vaza destruída</string>
     <string name="trick_loot_by">💰 Saque jogado por %1$s</string>
     <string name="results_initial_bid">Lance inicial: %1$d (alterado pelo Harry)</string>
+    <string name="results_harry_line">Harry, o Gigante, %1$s na vaza %2$d: lance final %3$d</string>
     <string name="results_bid_made">Lance cumprido</string>
     <string name="results_bid_missed_over">Lance errado: %1$d vaza(s) a mais</string>
     <string name="results_bid_missed_under">Lance errado: %1$d vaza(s) a menos</string>

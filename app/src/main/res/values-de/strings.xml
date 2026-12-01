@@ -503,6 +503,7 @@
     <string name="trick_destroyed_button">Zerstörter Stich</string>
     <string name="trick_loot_by">💰 Beute gespielt von %1$s</string>
     <string name="results_initial_bid">Ursprüngliche Ansage: %1$d (von Harry geändert)</string>
+    <string name="results_harry_line">Harry der Riese %1$s im Stich %2$d: endgültige Ansage %3$d</string>
     <string name="results_bid_made">Ansage erfüllt</string>
     <string name="results_bid_missed_over">Ansage verfehlt: %1$d Stich(e) zu viel</string>
     <string name="results_bid_missed_under">Ansage verfehlt: %1$d Stich(e) zu wenig</string>

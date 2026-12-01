@@ -503,6 +503,7 @@
     <string name="trick_destroyed_button">Pli détruit</string>
     <string name="trick_loot_by">💰 Butin joué par %1$s</string>
     <string name="results_initial_bid">Annonce initiale : %1$d (modifiée par Harry)</string>
+    <string name="results_harry_line">Harry le Géant %1$s au pli %2$d : annonce finale %3$d</string>
     <string name="results_bid_made">Annonce réussie</string>
     <string name="results_bid_missed_over">Annonce ratée : %1$d pli(s) de trop</string>
     <string name="results_bid_missed_under">Annonce ratée : %1$d pli(s) de moins</string>
