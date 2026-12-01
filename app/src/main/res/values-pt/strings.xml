@@ -528,6 +528,8 @@
     <string name="rules_official">Regras oficiais</string>
     <string name="rules_summary_official">Igual às regras oficiais</string>
     <string name="rules_summary_off">Não aplicado: %1$s</string>
+    <string name="rules_expansion_off">Sem a expansão</string>
+    <string name="rules_expansion_on">Com a expansão</string>
     <string name="rules_group_classic">Clássico</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bônus de captura</string>
@@ -536,6 +538,7 @@
     <string name="rules_tab_modes">Modos</string>
     <string name="rules_tab_cards">Cartas especiais</string>
     <string name="rules_tab_captures">Capturas</string>
+    <string name="rules_expansion_hint">Estas regras são jogadas com a expansão. As cartas dela são escolhidas ao criar a partida.</string>
     <string name="rule_classic_miss_penalty">Lance errado: −10 por vaza de diferença</string>
     <string name="rule_classic_zero_miss_penalty">Lance zero errado: −10 × cartas distribuídas</string>
     <string name="rule_classic_bonus_only_on_success">Bônus só se o lance for exato</string>

@@ -528,6 +528,8 @@
     <string name="rules_official">Regole ufficiali</string>
     <string name="rules_summary_official">Uguale alle regole ufficiali</string>
     <string name="rules_summary_off">Non applicato: %1$s</string>
+    <string name="rules_expansion_off">Senza l’espansione</string>
+    <string name="rules_expansion_on">Con l’espansione</string>
     <string name="rules_group_classic">Classico</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonus di cattura</string>
@@ -536,6 +538,7 @@
     <string name="rules_tab_modes">Modalità</string>
     <string name="rules_tab_cards">Carte speciali</string>
     <string name="rules_tab_captures">Catture</string>
+    <string name="rules_expansion_hint">Queste regole si giocano con l’espansione. Le sue carte si scelgono creando la partita.</string>
     <string name="rule_classic_miss_penalty">Previsione sbagliata: −10 per presa di scarto</string>
     <string name="rule_classic_zero_miss_penalty">Previsione zero sbagliata: −10 × carte distribuite</string>
     <string name="rule_classic_bonus_only_on_success">Bonus solo se la previsione è esatta</string>

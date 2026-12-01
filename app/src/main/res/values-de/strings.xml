@@ -527,6 +527,8 @@
     <string name="rules_official">Offizielle Regeln</string>
     <string name="rules_summary_official">Wie die offiziellen Regeln</string>
     <string name="rules_summary_off">Nicht angewendet: %1$s</string>
+    <string name="rules_expansion_off">Ohne Erweiterung</string>
+    <string name="rules_expansion_on">Mit Erweiterung</string>
     <string name="rules_group_classic">Klassisch</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Fangboni</string>
@@ -535,6 +537,7 @@
     <string name="rules_tab_modes">Modi</string>
     <string name="rules_tab_cards">Sonderkarten</string>
     <string name="rules_tab_captures">Fänge</string>
+    <string name="rules_expansion_hint">Diese Regeln werden mit der Erweiterung gespielt. Ihre Karten werden beim Erstellen der Partie gewählt.</string>
     <string name="rule_classic_miss_penalty">Verfehlte Ansage: −10 pro Stich Abweichung</string>
     <string name="rule_classic_zero_miss_penalty">Verfehlte Null-Ansage: −10 × ausgeteilte Karten</string>
     <string name="rule_classic_bonus_only_on_success">Boni nur bei erfüllter Ansage</string>

@@ -528,6 +528,8 @@
     <string name="rules_official">Reglas oficiales</string>
     <string name="rules_summary_official">Igual que las reglas oficiales</string>
     <string name="rules_summary_off">No aplicado: %1$s</string>
+    <string name="rules_expansion_off">Sin la expansión</string>
+    <string name="rules_expansion_on">Con la expansión</string>
     <string name="rules_group_classic">Clásico</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonificaciones por captura</string>
@@ -536,6 +538,7 @@
     <string name="rules_tab_modes">Modos</string>
     <string name="rules_tab_cards">Cartas especiales</string>
     <string name="rules_tab_captures">Capturas</string>
+    <string name="rules_expansion_hint">Estas reglas se juegan con la expansión. Sus cartas se eligen al crear la partida.</string>
     <string name="rule_classic_miss_penalty">Envite fallado: −10 por baza de diferencia</string>
     <string name="rule_classic_zero_miss_penalty">Envite cero fallado: −10 × cartas repartidas</string>
     <string name="rule_classic_bonus_only_on_success">Bonificaciones solo si se acierta el envite</string>

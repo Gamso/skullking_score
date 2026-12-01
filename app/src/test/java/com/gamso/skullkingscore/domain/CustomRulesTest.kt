@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.domain
 
 import androidx.lifecycle.SavedStateHandle
 import com.gamso.skullkingscore.core.Bonus
+import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.RulePoint
 import com.gamso.skullkingscore.core.ScoringMode
@@ -164,5 +165,33 @@ class CustomRulesTest {
         // Each game is scored with its own rules.
         assertEquals(50.0, GameScoreCalculator.calculate(all[0]).totals[ann.id])
         assertEquals(20.0, GameScoreCalculator.calculate(all[1]).totals[ann.id])
+    }
+
+    @Test
+    fun `a set brings the expansion on or off to the game setup`() = runTest {
+        val with = CustomRuleSet("s1", "Expansion", HouseRules.OFFICIAL, withExpansion = true)
+        val without = CustomRuleSet("s2", "Base", HouseRules.OFFICIAL)
+        val settings = FakeSettingsRepository(AppSettings(ruleSets = listOf(with, without)))
+        val games = FakeGameRepository(listOf(ann, bob))
+        val viewModel = SetupViewModel(SavedStateHandle(), FakePlayerRepository(listOf(ann, bob)), games, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+
+        viewModel.setRules("s1")
+        assertTrue(viewModel.state.value.expansionEnabled)
+        // The cards are chosen in the setup: all of them the first time.
+        assertEquals(ExpansionCard.entries.toSet(), viewModel.state.value.chosenCards)
+
+        viewModel.setRules("s2")
+        assertFalse(viewModel.state.value.expansionEnabled)
+    }
+
+    @Test
+    fun `a set saves whether it is played with the expansion`() {
+        val settings = FakeSettingsRepository()
+        val viewModel = CustomRulesViewModel(settings)
+        val id = checkNotNull(viewModel.create("Rules"))
+        assertFalse(settings.settings.value.ruleSets.single().withExpansion)
+        viewModel.setWithExpansion(id, on = true)
+        assertTrue(settings.settings.value.ruleSets.single().withExpansion)
     }
 }

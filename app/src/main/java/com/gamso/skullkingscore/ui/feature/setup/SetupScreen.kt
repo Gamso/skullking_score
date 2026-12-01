@@ -262,8 +262,25 @@ class SetupViewModel @Inject constructor(
 
     fun setMode(mode: ScoringMode) = input.update { it.copy(mode = mode) }
 
-    /** [rulesId] `null` for the official rules. */
-    fun setRules(rulesId: String?) = input.update { it.copy(rulesId = rulesId) }
+    /**
+     * [rulesId] `null` for the official rules. A set of custom rules brings its expansion, which stays editable
+     * below.
+     */
+    fun setRules(rulesId: String?) = input.update { current ->
+        val set = settings.settings.value.ruleSets.firstOrNull { it.id == rulesId }
+        when {
+            set == null -> current.copy(rulesId = rulesId)
+
+            // First activation: all the cards, to be turned off one by one, as with the expansion switch.
+            set.withExpansion -> current.copy(
+                rulesId = rulesId,
+                expansionEnabled = true,
+                chosenCards = current.chosenCards.ifEmpty { ExpansionCard.entries.toSet() },
+            )
+
+            else -> current.copy(rulesId = rulesId, expansionEnabled = false)
+        }
+    }
 
     fun setExpansionEnabled(enabled: Boolean) = input.update {
         // First activation: all cards are offered, to be unchecked one by one.
