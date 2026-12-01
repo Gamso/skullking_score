@@ -201,9 +201,9 @@
     <string name="scoreboard_finish">Termina la partita</string>
     <string name="scoreboard_finish_title">Terminare la partita?</string>
     <string name="scoreboard_finish_message">Viene mostrato il podio e le statistiche si aggiornano. I giri non potranno più essere modificati.</string>
-    <string name="scoreboard_change_mode">Cambia la modalità di punteggio o le regole</string>
+    <string name="scoreboard_change_mode">Modifica la modalità, le regole o l’espansione</string>
     <string name="mode_change_title">Modalità di punteggio</string>
-    <string name="mode_change_message">I punteggi dei round già giocati vengono ricalcolati con la nuova modalità e le nuove regole.</string>
+    <string name="mode_change_message">I punteggi dei giri già giocati vengono ricalcolati con la nuova modalità, le regole e l’espansione.</string>
     <string name="mode_change_confirm">Cambia</string>
     <string name="mode_change_keep_rules">Mantieni %1$s</string>
     <string name="finish_round_not_counted">Il round in corso non viene contato.</string>
@@ -529,6 +529,8 @@
     <string name="rules_official">Regole ufficiali</string>
     <string name="rules_summary_official">Uguale alle regole ufficiali</string>
     <string name="rules_summary_off">Non applicato: %1$s</string>
+    <string name="rules_expansion_off">Senza l’espansione</string>
+    <string name="rules_expansion_on">Con l’espansione</string>
     <string name="rules_group_classic">Classico</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonus di cattura</string>
@@ -537,6 +539,7 @@
     <string name="rules_tab_modes">Modalità</string>
     <string name="rules_tab_cards">Carte speciali</string>
     <string name="rules_tab_captures">Catture</string>
+    <string name="rules_expansion_hint">Queste regole si giocano con l’espansione. Le sue carte si scelgono creando la partita.</string>
     <string name="rule_classic_miss_penalty">Previsione sbagliata: −10 per presa di scarto</string>
     <string name="rule_classic_zero_miss_penalty">Previsione zero sbagliata: −10 × carte distribuite</string>
     <string name="rule_classic_bonus_only_on_success">Bonus solo se la previsione è esatta</string>

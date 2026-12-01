@@ -83,6 +83,9 @@ class CustomRulesViewModel @Inject constructor(private val settings: SettingsRep
         it.copy(rules = HouseRules(disabled))
     }
 
+    /** With or without the expansion: its cards are chosen in the game setup. */
+    fun setWithExpansion(id: String, on: Boolean) = change(id) { it.copy(withExpansion = on) }
+
     /** The games already played with it keep their copy of the rules. */
     fun delete(id: String) = settings.update { current ->
         current.copy(
@@ -152,6 +155,11 @@ private fun RuleSetList(
                             Text(set.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(
                                 rulesSummary(set.rules),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                expansionSummary(set),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -229,6 +237,30 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // With or without the expansion: one switch, the cards are chosen in the game setup.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .clickable { viewModel.setWithExpansion(set.id, !set.withExpansion) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.setup_expansion_switch),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            stringResource(R.string.rules_expansion_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = set.withExpansion,
+                        onCheckedChange = { viewModel.setWithExpansion(set.id, it) },
+                    )
+                }
             }
             PrimaryTabRow(selectedTabIndex = tab) {
                 EDITOR_TABS.forEachIndexed { index, groups ->
@@ -337,6 +369,11 @@ private val EDITOR_TAB_TITLES = listOf(
     R.string.rules_tab_cards,
     R.string.rules_tab_captures,
 )
+
+/** "With the expansion" or "Without the expansion". */
+@Composable
+private fun expansionSummary(set: CustomRuleSet): String =
+    stringResource(if (set.withExpansion) R.string.rules_expansion_on else R.string.rules_expansion_off)
 
 private const val MAX_NAME_LENGTH = 30
 private const val INDENT = 32

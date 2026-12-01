@@ -201,9 +201,9 @@
     <string name="scoreboard_finish">Partie beenden</string>
     <string name="scoreboard_finish_title">Partie beenden?</string>
     <string name="scoreboard_finish_message">Das Siegerpodest wird angezeigt und die Statistiken werden aktualisiert. Runden können danach nicht mehr bearbeitet werden.</string>
-    <string name="scoreboard_change_mode">Wertungsmodus oder Regeln ändern</string>
+    <string name="scoreboard_change_mode">Modus, Regeln oder Erweiterung ändern</string>
     <string name="mode_change_title">Wertungsmodus</string>
-    <string name="mode_change_message">Die Punkte der bereits gespielten Runden werden mit dem neuen Modus und den neuen Regeln neu berechnet.</string>
+    <string name="mode_change_message">Die Punkte der bereits gespielten Runden werden mit dem neuen Modus, den Regeln und der Erweiterung neu berechnet.</string>
     <string name="mode_change_confirm">Ändern</string>
     <string name="mode_change_keep_rules">%1$s behalten</string>
     <string name="finish_round_not_counted">Die laufende Runde wird nicht gezählt.</string>
@@ -528,6 +528,8 @@
     <string name="rules_official">Offizielle Regeln</string>
     <string name="rules_summary_official">Wie die offiziellen Regeln</string>
     <string name="rules_summary_off">Nicht angewendet: %1$s</string>
+    <string name="rules_expansion_off">Ohne Erweiterung</string>
+    <string name="rules_expansion_on">Mit Erweiterung</string>
     <string name="rules_group_classic">Klassisch</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Fangboni</string>
@@ -536,6 +538,7 @@
     <string name="rules_tab_modes">Modi</string>
     <string name="rules_tab_cards">Sonderkarten</string>
     <string name="rules_tab_captures">Fänge</string>
+    <string name="rules_expansion_hint">Diese Regeln werden mit der Erweiterung gespielt. Ihre Karten werden beim Erstellen der Partie gewählt.</string>
     <string name="rule_classic_miss_penalty">Verfehlte Ansage: −10 pro Stich Abweichung</string>
     <string name="rule_classic_zero_miss_penalty">Verfehlte Null-Ansage: −10 × ausgeteilte Karten</string>
     <string name="rule_classic_bonus_only_on_success">Boni nur bei erfüllter Ansage</string>
