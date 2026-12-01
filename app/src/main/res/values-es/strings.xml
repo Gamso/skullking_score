@@ -504,7 +504,7 @@
     <string name="trick_destroyed_button">Baza destruida</string>
     <string name="trick_loot_by">💰 Botín jugado por %1$s</string>
     <string name="results_initial_bid">Envite inicial: %1$d (modificado por Harry)</string>
-    <string name="results_harry_line">Harry el Gigante %1$s en la baza %2$d: envite final %3$d</string>
+    <string name="results_harry_trick">Harry el Gigante, baza %1$d: envite final %2$d</string>
     <string name="results_bid_made">Envite cumplido</string>
     <string name="results_bid_missed_over">Envite fallido: %1$d baza(s) de más</string>
     <string name="results_bid_missed_under">Envite fallido: %1$d baza(s) de menos</string>
