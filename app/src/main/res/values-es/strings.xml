@@ -201,9 +201,9 @@
     <string name="scoreboard_finish">Terminar la partida</string>
     <string name="scoreboard_finish_title">¿Terminar la partida?</string>
     <string name="scoreboard_finish_message">Se muestra el podio y se actualizan las estadísticas. Ya no se podrán editar las rondas.</string>
-    <string name="scoreboard_change_mode">Cambiar el modo de puntuación o las reglas</string>
+    <string name="scoreboard_change_mode">Cambiar el modo, las reglas o la expansión</string>
     <string name="mode_change_title">Modo de puntuación</string>
-    <string name="mode_change_message">Los puntos de las rondas ya jugadas se recalculan con el nuevo modo y las nuevas reglas.</string>
+    <string name="mode_change_message">Los puntos de las rondas ya jugadas se recalculan con el nuevo modo, las reglas y la expansión.</string>
     <string name="mode_change_confirm">Cambiar</string>
     <string name="mode_change_keep_rules">Mantener %1$s</string>
     <string name="finish_round_not_counted">La ronda en curso no se cuenta.</string>

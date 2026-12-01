@@ -201,9 +201,9 @@
     <string name="scoreboard_finish">Partie beenden</string>
     <string name="scoreboard_finish_title">Partie beenden?</string>
     <string name="scoreboard_finish_message">Das Siegerpodest wird angezeigt und die Statistiken werden aktualisiert. Runden können danach nicht mehr bearbeitet werden.</string>
-    <string name="scoreboard_change_mode">Wertungsmodus oder Regeln ändern</string>
+    <string name="scoreboard_change_mode">Modus, Regeln oder Erweiterung ändern</string>
     <string name="mode_change_title">Wertungsmodus</string>
-    <string name="mode_change_message">Die Punkte der bereits gespielten Runden werden mit dem neuen Modus und den neuen Regeln neu berechnet.</string>
+    <string name="mode_change_message">Die Punkte der bereits gespielten Runden werden mit dem neuen Modus, den Regeln und der Erweiterung neu berechnet.</string>
     <string name="mode_change_confirm">Ändern</string>
     <string name="mode_change_keep_rules">%1$s behalten</string>
     <string name="finish_round_not_counted">Die laufende Runde wird nicht gezählt.</string>
