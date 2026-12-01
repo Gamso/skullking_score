@@ -508,6 +508,7 @@
     <string name="tab_ranking">Classificação</string>
     <string name="ranking_gap">%1$s atrás</string>
     <string name="ranking_last_round">última rodada %1$s</string>
+    <string name="ranking_last_round_split">lance %1$s · bônus %2$s</string>
     <string name="setup_drag_handle">Arraste para reordenar</string>
     <string name="trick_events">Eventos da vaza</string>
     <string name="settings_remember_setup">Lembrar a configuração da partida</string>

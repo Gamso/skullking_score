@@ -508,6 +508,7 @@
     <string name="tab_ranking">Classifica</string>
     <string name="ranking_gap">%1$s di distacco</string>
     <string name="ranking_last_round">ultimo giro %1$s</string>
+    <string name="ranking_last_round_split">previsione %1$s · bonus %2$s</string>
     <string name="setup_drag_handle">Trascina per riordinare</string>
     <string name="trick_events">Eventi della presa</string>
     <string name="settings_remember_setup">Ricorda la configurazione della partita</string>

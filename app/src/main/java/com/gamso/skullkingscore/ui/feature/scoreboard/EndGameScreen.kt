@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gamso.skullkingscore.R
+import com.gamso.skullkingscore.core.ScoreBreakdown
 import com.gamso.skullkingscore.domain.model.RankedPlayer
 import com.gamso.skullkingscore.ui.components.ActionBar
 import com.gamso.skullkingscore.ui.components.PlayerAvatar
@@ -92,8 +93,8 @@ internal fun RankRow(
     entry: RankedPlayer,
     subtitle: String? = null,
     dense: Boolean = false,
-    /** Points scored in the round that just ended, shown under the total. */
-    lastRoundPoints: Double? = null,
+    /** Points of the round that just ended, shown under the total: the bid and the bonuses apart. */
+    lastRound: ScoreBreakdown? = null,
 ) {
     val podium = entry.rank <= 3 && !dense
     Card(
@@ -165,11 +166,20 @@ internal fun RankRow(
                     style = if (podium) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                if (lastRoundPoints != null) {
+                if (lastRound != null) {
                     Text(
-                        stringResource(R.string.ranking_last_round, formatPoints(lastRoundPoints)),
+                        stringResource(R.string.ranking_last_round, formatPoints(lastRound.total)),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
+                    )
+                    // The bid points apart from the bonuses (captures, Loot, Rascal wager): their sum is the total.
+                    Text(
+                        stringResource(
+                            R.string.ranking_last_round_split,
+                            formatPoints(lastRound.base),
+                            formatPoints(lastRound.bonusApplied + lastRound.rascalPoints),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
                     )
                 }
             }
