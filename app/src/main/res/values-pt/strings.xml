@@ -209,6 +209,9 @@
     <string name="finish_round_not_counted">A rodada em andamento não é contada.</string>
     <string name="scoreboard_reopen_last">Reabrir a última rodada</string>
     <string name="scoreboard_edit_order">Editar a ordem dos jogadores</string>
+    <string name="scoreboard_choose_dealer">Mudar quem dá as cartas</string>
+    <string name="dealer_title">Quem dá as cartas na rodada %1$d</string>
+    <string name="dealer_message">Quem dá as cartas nas próximas rodadas segue a partir dele, ao redor da mesa.</string>
     <string name="order_title">Ordem dos jogadores</string>
     <string name="order_message">Ordem ao redor da mesa. Quem dá as cartas na rodada atual continua o mesmo, a nova ordem vale a partir dele.</string>
     <string name="order_up">Subir %1$s</string>

@@ -11,6 +11,7 @@ import com.gamso.skullkingscore.domain.model.PlayerRound
 import com.gamso.skullkingscore.domain.model.Round
 import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.model.TrickDraft
+import com.gamso.skullkingscore.domain.model.currentRoundNumber
 import com.gamso.skullkingscore.domain.repository.EntryChange
 import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.repository.ScoreUpdate
@@ -281,12 +282,20 @@ class ReorderPlayersUseCase @Inject constructor(private val games: GameRepositor
         ) {
             return@inTransaction
         }
-        val last = details.rounds.lastOrNull()?.round
-        val current = if (last != null && last.phase != RoundPhase.SCORED) last.number else details.rounds.size + 1
+        val current = details.currentRoundNumber()
         val dealer = details.game.dealerFor(current)
         games.reorderPlayers(gameId, playerIds)
         val reordered = games.getGame(gameId)?.game
         if (dealer != null && reordered != null) games.setDealer(reordered, current, dealer)
+    }
+}
+
+/** Changes the dealer of the round in progress (or of the next one), when it was wrong: the rotation follows. */
+class ChooseDealerUseCase @Inject constructor(private val games: GameRepository) {
+    suspend operator fun invoke(gameId: Long, playerId: Long) = games.inTransaction {
+        val details = games.getGame(gameId) ?: return@inTransaction
+        val player = details.game.players.firstOrNull { it.id == playerId } ?: return@inTransaction
+        games.setDealer(details.game, details.currentRoundNumber(), player)
     }
 }
 

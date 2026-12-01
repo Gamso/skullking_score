@@ -209,6 +209,9 @@
     <string name="finish_round_not_counted">La ronda en curso no se cuenta.</string>
     <string name="scoreboard_reopen_last">Reabrir la última ronda</string>
     <string name="scoreboard_edit_order">Editar el orden de los jugadores</string>
+    <string name="scoreboard_choose_dealer">Cambiar quien reparte</string>
+    <string name="dealer_title">Quien reparte en la ronda %1$d</string>
+    <string name="dealer_message">Quienes reparten en las rondas siguientes siguen a partir de él, alrededor de la mesa.</string>
     <string name="order_title">Orden de los jugadores</string>
     <string name="order_message">Orden alrededor de la mesa. Quien reparte en la ronda actual sigue siendo el mismo, el nuevo orden se aplica a partir de él.</string>
     <string name="order_up">Subir a %1$s</string>

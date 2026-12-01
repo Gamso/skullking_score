@@ -209,6 +209,9 @@
     <string name="finish_round_not_counted">Il round in corso non viene contato.</string>
     <string name="scoreboard_reopen_last">Riapri l’ultimo giro</string>
     <string name="scoreboard_edit_order">Modifica l’ordine dei giocatori</string>
+    <string name="scoreboard_choose_dealer">Cambia il mazziere</string>
+    <string name="dealer_title">Mazziere del giro %1$d</string>
+    <string name="dealer_message">I mazzieri dei giri successivi seguono da lui, intorno al tavolo.</string>
     <string name="order_title">Ordine dei giocatori</string>
     <string name="order_message">Ordine intorno al tavolo. Il mazziere del round in corso resta lo stesso, il nuovo ordine vale da lui in poi.</string>
     <string name="order_up">Sposta su %1$s</string>
