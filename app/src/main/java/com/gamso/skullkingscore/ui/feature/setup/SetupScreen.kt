@@ -270,8 +270,15 @@ class SetupViewModel @Inject constructor(
         val set = settings.settings.value.ruleSets.firstOrNull { it.id == rulesId }
         when {
             set == null -> current.copy(rulesId = rulesId)
-            set.expansion.isEmpty() -> current.copy(rulesId = rulesId, expansionEnabled = false)
-            else -> current.copy(rulesId = rulesId, expansionEnabled = true, chosenCards = set.expansion)
+
+            // First activation: all the cards, to be turned off one by one, as with the expansion switch.
+            set.withExpansion -> current.copy(
+                rulesId = rulesId,
+                expansionEnabled = true,
+                chosenCards = current.chosenCards.ifEmpty { ExpansionCard.entries.toSet() },
+            )
+
+            else -> current.copy(rulesId = rulesId, expansionEnabled = false)
         }
     }
 

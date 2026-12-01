@@ -22,7 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,13 +43,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
-import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.RuleGroup
 import com.gamso.skullkingscore.core.RulePoint
 import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
-import com.gamso.skullkingscore.ui.components.ExpansionChoice
 import com.gamso.skullkingscore.ui.components.SkullScaffold
 import com.gamso.skullkingscore.ui.ruleLabel
 import com.gamso.skullkingscore.ui.rulesSummary
@@ -86,16 +83,8 @@ class CustomRulesViewModel @Inject constructor(private val settings: SettingsRep
         it.copy(rules = HouseRules(disabled))
     }
 
-    /** Turns the expansion of the set on (all its cards the first time) or off. */
-    fun setExpansionOn(id: String, on: Boolean) = change(id) {
-        it.copy(expansion = if (on) ExpansionCard.entries.toSet() else emptySet())
-    }
-
-    fun setCard(id: String, card: ExpansionCard, on: Boolean) = change(id) {
-        val cards = if (on) it.expansion + card else it.expansion - card
-        // The last card turned off turns the expansion off: a set says on or off, with at least one card when on.
-        it.copy(expansion = cards)
-    }
+    /** With or without the expansion: its cards are chosen in the game setup. */
+    fun setWithExpansion(id: String, on: Boolean) = change(id) { it.copy(withExpansion = on) }
 
     /** The games already played with it keep their copy of the rules. */
     fun delete(id: String) = settings.update { current ->
@@ -248,9 +237,32 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // With or without the expansion: one switch, the cards are chosen in the game setup.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .clickable { viewModel.setWithExpansion(set.id, !set.withExpansion) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.setup_expansion_switch),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            stringResource(R.string.rules_expansion_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = set.withExpansion,
+                        onCheckedChange = { viewModel.setWithExpansion(set.id, it) },
+                    )
+                }
             }
-            // Scrollable: four tabs, each title on one line.
-            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+            PrimaryTabRow(selectedTabIndex = tab) {
                 EDITOR_TABS.forEachIndexed { index, groups ->
                     // The number of points off in the tab, to see at a glance where the set differs.
                     val off = RulePoint.entries.count { it.group in groups && !set.rules.isOn(it) }
@@ -267,27 +279,6 @@ private fun RuleSetEditor(set: CustomRuleSet, viewModel: CustomRulesViewModel, o
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // The expansion tab: the switch and the cards, as in the game setup.
-                if (EDITOR_TABS[tab].isEmpty()) {
-                    item {
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                ExpansionChoice(
-                                    enabled = set.expansion.isNotEmpty(),
-                                    cards = set.expansion,
-                                    onEnabled = { viewModel.setExpansionOn(set.id, it) },
-                                    onCard = { card, on -> viewModel.setCard(set.id, card, on) },
-                                )
-                                Text(
-                                    stringResource(R.string.rules_expansion_hint),
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
                 // One card per rule: the sections stand apart. The captures tab is one rule, its title would repeat
                 // the tab.
                 items(EDITOR_TABS[tab], key = { it.name }) { group ->
@@ -371,24 +362,18 @@ private val EDITOR_TABS = listOf(
     listOf(RuleGroup.CLASSIC, RuleGroup.RASCAL),
     listOf(RuleGroup.LOOT, RuleGroup.RASCAL_WAGER),
     listOf(RuleGroup.CAPTURES),
-    // The expansion: no rule point, its own content.
-    emptyList(),
 )
 
 private val EDITOR_TAB_TITLES = listOf(
     R.string.rules_tab_modes,
     R.string.rules_tab_cards,
     R.string.rules_tab_captures,
-    R.string.rules_tab_expansion,
 )
 
-/** "With the expansion (8 cards)" or "Without the expansion". */
+/** "With the expansion" or "Without the expansion". */
 @Composable
-private fun expansionSummary(set: CustomRuleSet): String = if (set.expansion.isEmpty()) {
-    stringResource(R.string.rules_expansion_off)
-} else {
-    pluralStringResource(R.plurals.rules_expansion_on, set.expansion.size, set.expansion.size)
-}
+private fun expansionSummary(set: CustomRuleSet): String =
+    stringResource(if (set.withExpansion) R.string.rules_expansion_on else R.string.rules_expansion_off)
 
 private const val MAX_NAME_LENGTH = 30
 private const val INDENT = 32

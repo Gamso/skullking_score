@@ -34,15 +34,10 @@ data class SavedSetup(
 )
 
 /**
- * A set of custom rules: a name, the official rule points it turns off, and the expansion cards it plays with
- * ([expansion] empty: without the expansion).
+ * A set of custom rules: a name, the official rule points it turns off, and whether it is played with the
+ * expansion (the cards are chosen in the game setup).
  */
-data class CustomRuleSet(
-    val id: String,
-    val name: String,
-    val rules: HouseRules,
-    val expansion: Set<ExpansionCard> = emptySet(),
-) {
+data class CustomRuleSet(val id: String, val name: String, val rules: HouseRules, val withExpansion: Boolean = false) {
     companion object {
         /** Number of sets that can be saved. */
         const val MAX = 3

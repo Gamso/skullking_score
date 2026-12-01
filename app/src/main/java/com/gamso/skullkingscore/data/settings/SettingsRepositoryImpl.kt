@@ -79,14 +79,11 @@ class SettingsRepositoryImpl(context: Context, fileName: String) : SettingsRepos
         val id: String,
         val name: String,
         val disabled: String = "",
-        val expansion: String = "",
+        val withExpansion: Boolean = false,
     )
 
-    private fun encodeRuleSets(sets: List<CustomRuleSet>): String = json.encodeToString(
-        sets.map { set ->
-            StoredRuleSet(set.id, set.name, set.rules.encode(), set.expansion.joinToString(SEPARATOR) { it.name })
-        },
-    )
+    private fun encodeRuleSets(sets: List<CustomRuleSet>): String =
+        json.encodeToString(sets.map { StoredRuleSet(it.id, it.name, it.rules.encode(), it.withExpansion) })
 
     /** A file that cannot be read gives no set: the sets are only a convenience, the games keep their copy. */
     private fun decodeRuleSets(text: String?): List<CustomRuleSet> = text?.let {
@@ -96,9 +93,7 @@ class SettingsRepositoryImpl(context: Context, fileName: String) : SettingsRepos
             id = stored.id,
             name = stored.name,
             rules = HouseRules.decode(stored.disabled),
-            expansion = stored.expansion.split(SEPARATOR)
-                .mapNotNull { name -> ExpansionCard.entries.firstOrNull { it.name == name } }
-                .toSet(),
+            withExpansion = stored.withExpansion,
         )
     }
 
