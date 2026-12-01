@@ -4,6 +4,7 @@ import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
 import com.gamso.skullkingscore.domain.model.RoundDetails
 import com.gamso.skullkingscore.domain.model.RoundPhase
+import com.gamso.skullkingscore.domain.model.TrickDraft
 import com.gamso.skullkingscore.domain.usecase.EditRoundUseCase
 import com.gamso.skullkingscore.domain.usecase.RecalculateScoresUseCase
 import com.gamso.skullkingscore.fakes.FakeGameRepository
@@ -128,5 +129,24 @@ class EditRoundUseCaseTest {
         oneWrite { edit.stepCardsDealt(gameId, roundId, -5) }
 
         assertEquals(1, round().round.cardsDealt)
+    }
+
+    @Test
+    fun `a bid changed during play keeps the Harry the Giant adjustment`() {
+        runBlocking {
+            repo.updateEntry(roundId, ann) { it.copy(bid = 0) }
+            // Ann wins the first trick with Harry the Giant and raises her bid by one.
+            edit.recordTrick(gameId, roundId, 1, TrickDraft(ann, bidAdjustment = 1))
+        }
+        assertEquals(1, round().entry(ann)?.effectiveBid)
+
+        val change = oneWrite { edit.stepBid(gameId, roundId, ann, 1) }
+
+        assertEquals(0 to 1, change)
+        assertEquals(1, round().entry(ann)?.bid)
+        assertEquals(2, round().entry(ann)?.effectiveBid)
+        // A bid never goes above the cards dealt.
+        oneWrite { edit.stepBid(gameId, roundId, ann, 5) }
+        assertEquals(2, round().entry(ann)?.bid)
     }
 }

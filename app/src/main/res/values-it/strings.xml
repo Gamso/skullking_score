@@ -96,6 +96,9 @@
     <string name="bids_cards">Carte distribuite</string>
 
     <string name="play_bids_reminder">Previsioni</string>
+    <string name="play_bids_edit">Modifica le previsioni</string>
+    <string name="play_bids_edit_done">Fatto</string>
+    <string name="play_bids_harry">%1$d dopo Harry il Gigante</string>
     <string name="play_bid_chip">Previsione %1$d</string>
     <string name="play_live_events">Eventi in diretta</string>
     <!-- Live tricks -->

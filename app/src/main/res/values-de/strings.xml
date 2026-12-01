@@ -96,6 +96,9 @@
     <string name="bids_cards">Ausgeteilte Karten</string>
 
     <string name="play_bids_reminder">Ansagen</string>
+    <string name="play_bids_edit">Ansagen ändern</string>
+    <string name="play_bids_edit_done">Fertig</string>
+    <string name="play_bids_harry">%1$d nach Harry dem Riesen</string>
     <string name="play_bid_chip">Ansage %1$d</string>
     <string name="play_live_events">Live-Ereignisse</string>
     <!-- Live tricks -->
