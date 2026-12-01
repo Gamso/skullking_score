@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,11 +36,17 @@ import com.gamso.skullkingscore.ui.theme.ScoreNegative
 
 /**
  * Bids of the round, collapsible. The header recalls the total bid against the number of tricks; each
- * player shows "tricks / bid", colored once the bid is made or exceeded.
+ * player shows "tricks / bid", colored once the bid is made or exceeded. With [onStepBid], a pencil switches to
+ * the change of the bids: one player per line, the bid with − / +.
  */
 @Composable
-fun BidsReminder(players: List<Player>, details: RoundDetails) {
+fun BidsReminder(
+    players: List<Player>,
+    details: RoundDetails,
+    onStepBid: ((playerId: Long, step: Int) -> Unit)? = null,
+) {
     var expanded by rememberSaveable { mutableStateOf(true) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     val totalBid = details.entries.sumOf { it.effectiveBid }
     val cards = details.round.cardsDealt
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -61,12 +70,35 @@ fun BidsReminder(players: List<Player>, details: RoundDetails) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (onStepBid != null && expanded) {
+                IconButton(onClick = { editing = !editing }) {
+                    Icon(
+                        if (editing) Icons.Filled.Check else Icons.Filled.Edit,
+                        contentDescription = stringResource(
+                            if (editing) R.string.play_bids_edit_done else R.string.play_bids_edit,
+                        ),
+                    )
+                }
+            }
             Icon(
                 if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                 contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
             )
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(visible = expanded && editing && onStepBid != null) {
+            Column(
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                players.forEach { player ->
+                    val entry = details.entry(player.id)
+                    EditableBid(player, entry?.bid ?: 0, entry?.effectiveBid ?: 0, cards) { step ->
+                        onStepBid?.invoke(player.id, step)
+                    }
+                }
+            }
+        }
+        AnimatedVisibility(visible = expanded && !(editing && onStepBid != null)) {
             // Two players per line: the whole table fits in a few lines.
             Column(
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
@@ -119,5 +151,29 @@ private fun BidCell(player: Player, bid: Int, tricks: Int, modifier: Modifier = 
                 else -> MaterialTheme.colorScheme.onSurface
             },
         )
+    }
+}
+
+/** A bid changed during play: the bid made at the start with − / +, and the bid after Harry the Giant if any. */
+@Composable
+private fun EditableBid(player: Player, bid: Int, effective: Int, cards: Int, onStep: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PlayerAvatar(player, size = 24.dp)
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
+            Text(
+                player.name,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (effective != bid) {
+                Text(
+                    stringResource(R.string.play_bids_harry, effective),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        DeltaStepper(value = bid, onStep = onStep, range = 0..cards, compact = true)
     }
 }

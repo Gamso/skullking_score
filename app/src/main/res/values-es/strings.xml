@@ -96,6 +96,9 @@
     <string name="bids_cards">Cartas repartidas</string>
 
     <string name="play_bids_reminder">Envites</string>
+    <string name="play_bids_edit">Cambiar los envites</string>
+    <string name="play_bids_edit_done">Listo</string>
+    <string name="play_bids_harry">%1$d después de Harry el Gigante</string>
     <string name="play_bid_chip">Envite %1$d</string>
     <string name="play_live_events">Eventos en directo</string>
     <!-- Live tricks -->

@@ -96,6 +96,9 @@
     <string name="bids_cards">Cards dealt</string>
 
     <string name="play_bids_reminder">Bids</string>
+    <string name="play_bids_edit">Change the bids</string>
+    <string name="play_bids_edit_done">Done</string>
+    <string name="play_bids_harry">%1$d after Harry the Giant</string>
     <string name="play_bid_chip">Bid %1$d</string>
     <string name="play_live_events">Live events</string>
     <!-- Live tricks -->
