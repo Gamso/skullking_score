@@ -201,9 +201,9 @@
     <string name="scoreboard_finish">Terminer la partie</string>
     <string name="scoreboard_finish_title">Terminer la partie ?</string>
     <string name="scoreboard_finish_message">Le podium s’affiche et les statistiques sont mises à jour. Les manches ne seront plus modifiables.</string>
-    <string name="scoreboard_change_mode">Changer le mode de calcul ou les règles</string>
+    <string name="scoreboard_change_mode">Modifier le mode, les règles ou l’extension</string>
     <string name="mode_change_title">Mode de calcul</string>
-    <string name="mode_change_message">Les scores des manches déjà jouées sont recalculés avec le nouveau mode et les nouvelles règles.</string>
+    <string name="mode_change_message">Les scores des manches déjà jouées sont recalculés avec le nouveau mode, les règles et l’extension.</string>
     <string name="mode_change_confirm">Changer</string>
     <string name="mode_change_keep_rules">Garder %1$s</string>
     <string name="finish_round_not_counted">La manche en cours n’est pas comptée.</string>
@@ -514,6 +514,7 @@
     <string name="tab_ranking">Classement</string>
     <string name="ranking_gap">%1$s pts du 1er</string>
     <string name="ranking_last_round">dern. manche %1$s</string>
+    <string name="ranking_last_round_split">annonce %1$s · bonus %2$s</string>
     <string name="setup_drag_handle">Glisser pour déplacer</string>
     <string name="trick_events">Événements du pli</string>
     <string name="settings_remember_setup">Mémoriser le paramétrage des parties</string>
@@ -530,6 +531,8 @@
     <string name="rules_official">Règles officielles</string>
     <string name="rules_summary_official">Identique aux règles officielles</string>
     <string name="rules_summary_off">Non appliqué : %1$s</string>
+    <string name="rules_expansion_off">Sans l’extension</string>
+    <string name="rules_expansion_on">Avec l’extension</string>
     <string name="rules_group_classic">Classique</string>
     <string name="rules_group_rascal">Rascal</string>
     <string name="rules_group_captures">Bonus de capture</string>
@@ -538,6 +541,7 @@
     <string name="rules_tab_modes">Modes</string>
     <string name="rules_tab_cards">Cartes spéciales</string>
     <string name="rules_tab_captures">Captures</string>
+    <string name="rules_expansion_hint">Ces règles se jouent avec l’extension. Ses cartes se choisissent à la création de la partie.</string>
     <string name="rule_classic_miss_penalty">Annonce ratée : −10 par pli d’écart</string>
     <string name="rule_classic_zero_miss_penalty">Zéro raté : −10 × cartes distribuées</string>
     <string name="rule_classic_bonus_only_on_success">Bonus seulement si l’annonce est réussie</string>

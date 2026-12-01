@@ -93,8 +93,11 @@ interface GameRepository {
     /** Changes the scoring mode of the game. The cached scores are recomputed by the caller. */
     suspend fun setMode(gameId: Long, mode: ScoringMode)
 
-    /** Changes the rules of the game (`null` name for the official rules). The scores are recomputed by the caller. */
-    suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?)
+    /**
+     * Changes the rules of the game (`null` name for the official rules) when [rules] is given, and its expansion
+     * cards (empty: no expansion) when [expansion] is given. The scores are recomputed by the caller.
+     */
+    suspend fun setOptions(gameId: Long, rules: HouseRules?, rulesName: String?, expansion: Set<ExpansionCard>?)
 
     /** Seats the players of the game in the order of [playerIds], which lists exactly the players of the game. */
     suspend fun reorderPlayers(gameId: Long, playerIds: List<Long>)
