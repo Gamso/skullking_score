@@ -113,6 +113,25 @@ class EditRoundUseCase @Inject constructor(
         }
     }
 
+    /**
+     * Changes the bid of a player during play, by [step] on the stored bid (fast taps all count). The bid adjusted
+     * by Harry the Giant in the tricks already entered follows the new bid. Returns the bid before and after.
+     */
+    suspend fun stepBid(gameId: Long, roundId: Long, playerId: Long, step: Int): Pair<Int, Int>? = write(gameId) {
+        val cards = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId }?.round?.cardsDealt
+            ?: return@write null
+        val change = games.updateEntry(roundId, playerId) { it.copy(bid = (it.bid + step).coerceIn(0, cards)) }
+            ?: return@write null
+        syncFromTricks(gameId, roundId)
+        change.before.bid to change.after.bid
+    }
+
+    /** Sets the bid of a player during play, keeping the Harry the Giant adjustment (undo / redo). */
+    suspend fun setBid(gameId: Long, roundId: Long, playerId: Long, bid: Int) = write(gameId) {
+        games.updateEntry(roundId, playerId) { it.copy(bid = bid) }
+        syncFromTricks(gameId, roundId)
+    }
+
     suspend fun setPhase(gameId: Long, roundId: Long, phase: RoundPhase) =
         updateRound(gameId, roundId) { it.copy(phase = phase) }
 

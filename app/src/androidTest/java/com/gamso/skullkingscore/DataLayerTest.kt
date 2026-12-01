@@ -114,6 +114,29 @@ class DataLayerTest {
     }
 
     @Test
+    fun harryTheGiantChangesTheBidOfTheWinnerInTheDatabase() = runBlocking {
+        val env = env()
+        val ana = env.players.createPlayer("Ana")
+        val bob = env.players.createPlayer("Bob")
+        val gameId = env.games.createGame(listOf(ana, bob), ScoringMode.CLASSIC, emptySet())
+        val roundId = env.start(gameId, 5)
+        env.edit.updateEntry(gameId, roundId, ana) { it.copy(bid = 3) }
+        env.edit.updateEntry(gameId, roundId, bob) { it.copy(bid = 1) }
+        env.edit.setPhase(gameId, roundId, RoundPhase.PLAYING)
+        // Ana wins the first trick with Harry the Giant and raises her bid to 4, then wins 3 more tricks.
+        val harry = TrickDraft(ana, bidAdjustment = 1, winningCard = WinningCard.PIRATE, winningPirate = Pirate.HARRY)
+        env.edit.recordTrick(gameId, roundId, 1, harry)
+        (2..4).forEach { env.edit.recordTrick(gameId, roundId, it, TrickDraft(ana, winningCard = WinningCard.OTHER)) }
+        env.edit.recordTrick(gameId, roundId, 5, TrickDraft(bob, winningCard = WinningCard.OTHER))
+        env.edit.setPhase(gameId, roundId, RoundPhase.SCORED)
+
+        val entry = checkNotNull(checkNotNull(env.games.getGame(gameId)).rounds.single().entry(ana))
+        assertEquals(4, entry.tricks)
+        assertEquals(4, entry.effectiveBid)
+        assertEquals(80.0, entry.score)
+    }
+
+    @Test
     fun deletingTheLastTrickClearsTheRoundResults() = runBlocking {
         val env = env()
         val (gameId, roundId, ids) = env.playOneRound()
