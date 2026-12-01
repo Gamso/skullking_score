@@ -198,9 +198,9 @@
     <string name="scoreboard_finish">Terminer la partie</string>
     <string name="scoreboard_finish_title">Terminer la partie ?</string>
     <string name="scoreboard_finish_message">Le podium s’affiche et les statistiques sont mises à jour. Les manches ne seront plus modifiables.</string>
-    <string name="scoreboard_change_mode">Changer le mode de calcul ou les règles</string>
+    <string name="scoreboard_change_mode">Modifier le mode, les règles ou l’extension</string>
     <string name="mode_change_title">Mode de calcul</string>
-    <string name="mode_change_message">Les scores des manches déjà jouées sont recalculés avec le nouveau mode et les nouvelles règles.</string>
+    <string name="mode_change_message">Les scores des manches déjà jouées sont recalculés avec le nouveau mode, les règles et l’extension.</string>
     <string name="mode_change_confirm">Changer</string>
     <string name="mode_change_keep_rules">Garder %1$s</string>
     <string name="finish_round_not_counted">La manche en cours n’est pas comptée.</string>

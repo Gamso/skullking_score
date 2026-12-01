@@ -1,5 +1,6 @@
 package com.gamso.skullkingscore.domain
 
+import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
@@ -49,5 +50,17 @@ class ChangeModeUseCaseTest {
         val transactions = repo.transactions
         changeMode(gameId, ScoringMode.CANNONBALL)
         assertEquals(transactions + 1, repo.transactions)
+    }
+
+    @Test
+    fun `the expansion can be turned on and off during a game`() = runBlocking {
+        val transactions = repo.transactions
+        changeMode(gameId, ScoringMode.CLASSIC, expansion = setOf(ExpansionCard.SEVENS))
+        assertEquals(setOf(ExpansionCard.SEVENS), assertNotNull(repo.getGame(gameId)).game.expansionCards)
+
+        assertEquals(transactions + 1, repo.transactions)
+
+        changeMode(gameId, ScoringMode.CLASSIC, expansion = emptySet())
+        assertEquals(emptySet(), assertNotNull(repo.getGame(gameId)).game.expansionCards)
     }
 }

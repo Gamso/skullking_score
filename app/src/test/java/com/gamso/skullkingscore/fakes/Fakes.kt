@@ -303,14 +303,22 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
         raw.copy(games = raw.games.map { if (it.id == gameId) it.copy(mode = mode.name) else it }) to Unit
     }
 
-    override suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?) = write { raw ->
+    override suspend fun setOptions(
+        gameId: Long,
+        rules: HouseRules?,
+        rulesName: String?,
+        expansion: Set<ExpansionCard>?,
+    ) = write { raw ->
         raw.copy(
-            games = raw.games.map {
-                if (it.id == gameId) {
-                    it.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial })
-                } else {
-                    it
+            games = raw.games.map { game ->
+                if (game.id != gameId) return@map game
+                var changed = game
+                if (rules != null) {
+                    changed =
+                        changed.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial })
                 }
+                if (expansion != null) changed = changed.copy(expansionCards = encodeExpansion(expansion))
+                changed
             },
         ) to Unit
     }

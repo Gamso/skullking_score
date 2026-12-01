@@ -198,9 +198,9 @@
     <string name="scoreboard_finish">Termina la partita</string>
     <string name="scoreboard_finish_title">Terminare la partita?</string>
     <string name="scoreboard_finish_message">Viene mostrato il podio e le statistiche si aggiornano. I giri non potranno più essere modificati.</string>
-    <string name="scoreboard_change_mode">Cambia la modalità di punteggio o le regole</string>
+    <string name="scoreboard_change_mode">Modifica la modalità, le regole o l’espansione</string>
     <string name="mode_change_title">Modalità di punteggio</string>
-    <string name="mode_change_message">I punteggi dei round già giocati vengono ricalcolati con la nuova modalità e le nuove regole.</string>
+    <string name="mode_change_message">I punteggi dei giri già giocati vengono ricalcolati con la nuova modalità, le regole e l’espansione.</string>
     <string name="mode_change_confirm">Cambia</string>
     <string name="mode_change_keep_rules">Mantieni %1$s</string>
     <string name="finish_round_not_counted">Il round in corso non viene contato.</string>

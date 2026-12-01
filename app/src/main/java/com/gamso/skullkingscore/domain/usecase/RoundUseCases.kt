@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.domain.usecase
 
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.DeckRules
+import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.core.SeaMonster
@@ -230,15 +231,21 @@ class ChangeModeUseCase @Inject constructor(
     private val recalculate: RecalculateScoresUseCase,
 ) {
     /**
-     * Changes the mode, and the rules when [rules] is given (`rulesName` `null` for the official rules), then
-     * recomputes with them the scores of the rounds already played. One transaction.
+     * Changes the mode, the rules when [rules] is given (`rulesName` `null` for the official rules) and the
+     * expansion cards when [expansion] is given (empty: no expansion), then recomputes with them the scores of the
+     * rounds already played. One transaction.
      */
-    suspend operator fun invoke(gameId: Long, mode: ScoringMode, rules: HouseRules? = null, rulesName: String? = null) =
-        games.inTransaction {
-            games.setMode(gameId, mode)
-            if (rules != null) games.setRules(gameId, rules, rulesName)
-            recalculate(gameId)
-        }
+    suspend operator fun invoke(
+        gameId: Long,
+        mode: ScoringMode,
+        rules: HouseRules? = null,
+        rulesName: String? = null,
+        expansion: Set<ExpansionCard>? = null,
+    ) = games.inTransaction {
+        games.setMode(gameId, mode)
+        games.setOptions(gameId, rules, rulesName, expansion)
+        recalculate(gameId)
+    }
 }
 
 /** Changes the order of the players of a game in progress, when it was wrong at the start. */

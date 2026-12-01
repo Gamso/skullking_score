@@ -26,12 +26,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gamso.skullkingscore.R
+import com.gamso.skullkingscore.core.ExpansionCard
 import com.gamso.skullkingscore.core.HouseRules
 import com.gamso.skullkingscore.core.ScoringMode
 import com.gamso.skullkingscore.domain.model.Game
 import com.gamso.skullkingscore.domain.repository.CustomRuleSet
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
 import com.gamso.skullkingscore.domain.usecase.ChangeModeUseCase
+import com.gamso.skullkingscore.ui.components.ExpansionChoice
 import com.gamso.skullkingscore.ui.components.SectionTitle
 import com.gamso.skullkingscore.ui.descriptionRes
 import com.gamso.skullkingscore.ui.labelRes
@@ -53,13 +55,13 @@ class ChangeModeViewModel @Inject constructor(
     /** The sets of custom rules saved in the settings. */
     val ruleSets: List<CustomRuleSet> = settings.settings.value.ruleSets
 
-    /** [rules] `null` keeps the rules of the game. */
-    fun change(mode: ScoringMode, rules: CustomRuleSet?, official: Boolean) {
+    /** [rules] `null` keeps the rules of the game, [expansion] `null` keeps its expansion. */
+    fun change(mode: ScoringMode, rules: CustomRuleSet?, official: Boolean, expansion: Set<ExpansionCard>?) {
         viewModelScope.launch {
             when {
-                official -> changeMode(gameId, mode, HouseRules.OFFICIAL, null)
-                rules != null -> changeMode(gameId, mode, rules.rules, rules.name)
-                else -> changeMode(gameId, mode)
+                official -> changeMode(gameId, mode, HouseRules.OFFICIAL, null, expansion)
+                rules != null -> changeMode(gameId, mode, rules.rules, rules.name, expansion)
+                else -> changeMode(gameId, mode, expansion = expansion)
             }
         }
     }
@@ -78,6 +80,16 @@ fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeVie
     // KEEP, OFFICIAL or the id of a saved set.
     val initial = if (game.rules.isOfficial) OFFICIAL else KEEP
     var rules by rememberSaveable { mutableStateOf(initial) }
+    // The expansion, kept as the names of its cards (saveable): the cards chosen stay when it is turned off.
+    var expansionOn by rememberSaveable { mutableStateOf(game.expansionCards.isNotEmpty()) }
+    var cardNames by rememberSaveable {
+        mutableStateOf(
+            game.expansionCards.ifEmpty { ExpansionCard.entries.toSet() }.joinToString(",") { it.name },
+        )
+    }
+    val cards = cardNames.split(",").mapNotNull { name -> ExpansionCard.entries.firstOrNull { it.name == name } }
+        .toSet()
+    val expansion = if (expansionOn) cards.filter { it.availableFor(game.players.size) }.toSet() else emptySet()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mode_change_title)) },
@@ -122,6 +134,14 @@ fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeVie
                         onClick = { rules = set.id },
                     )
                 }
+                SectionTitle(stringResource(R.string.setup_expansion))
+                ExpansionChoice(
+                    enabled = expansionOn,
+                    cards = cards,
+                    onEnabled = { expansionOn = it },
+                    onCard = { card, on -> cardNames = (if (on) cards + card else cards - card).joinToString(",") },
+                    playerCount = game.players.size,
+                )
             }
         },
         confirmButton = {
@@ -131,10 +151,11 @@ fun ChangeModeDialog(game: Game, onDismiss: () -> Unit, viewModel: ChangeModeVie
                         mode = selected,
                         rules = viewModel.ruleSets.firstOrNull { it.id == rules },
                         official = rules == OFFICIAL && !game.rules.isOfficial,
+                        expansion = expansion.takeIf { it != game.expansionCards },
                     )
                     onDismiss()
                 },
-                enabled = selected != game.mode || rules != initial,
+                enabled = selected != game.mode || rules != initial || expansion != game.expansionCards,
             ) { Text(stringResource(R.string.mode_change_confirm)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

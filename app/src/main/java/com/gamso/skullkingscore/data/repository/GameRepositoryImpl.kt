@@ -289,11 +289,18 @@ class GameRepositoryImpl @Inject constructor(
         gameDao.updateGame(game.copy(mode = mode.name))
     }
 
-    override suspend fun setRules(gameId: Long, rules: HouseRules, rulesName: String?) {
-        val game = gameDao.getGame(gameId) ?: return
-        gameDao.updateGame(
-            game.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial }),
-        )
+    override suspend fun setOptions(
+        gameId: Long,
+        rules: HouseRules?,
+        rulesName: String?,
+        expansion: Set<ExpansionCard>?,
+    ) {
+        var game = gameDao.getGame(gameId) ?: return
+        if (rules != null) {
+            game = game.copy(houseRules = rules.encode(), rulesName = rulesName.takeUnless { rules.isOfficial })
+        }
+        if (expansion != null) game = game.copy(expansionCards = encodeExpansion(expansion))
+        gameDao.updateGame(game)
     }
 
     override suspend fun reorderPlayers(gameId: Long, playerIds: List<Long>) {
