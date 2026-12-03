@@ -111,9 +111,13 @@ data class SetupUiState(
     /** The set of custom rules chosen, `null` for the official rules. */
     val rules: CustomRuleSet? = null,
 ) {
-    /** Cards actually used: some are removed with 2 players. */
+    /** Cards used: the expansion is on or off as a whole, the cards removed with 2 players are left out. */
     val effectiveCards: Set<ExpansionCard>
-        get() = if (expansionEnabled) chosenCards.filter { it.availableFor(selected.size) }.toSet() else emptySet()
+        get() = if (expansionEnabled) {
+            ExpansionCard.entries.filter { it.availableFor(selected.size) }.toSet()
+        } else {
+            emptySet()
+        }
 
     @get:StringRes
     val hint: Int?
@@ -288,10 +292,6 @@ class SetupViewModel @Inject constructor(
             expansionEnabled = enabled,
             chosenCards = if (enabled && it.chosenCards.isEmpty()) ExpansionCard.entries.toSet() else it.chosenCards,
         )
-    }
-
-    fun setCard(card: ExpansionCard, enabled: Boolean) = input.update {
-        it.copy(chosenCards = if (enabled) it.chosenCards + card else it.chosenCards - card)
     }
 
     fun start(onCreated: (Long) -> Unit) {
@@ -517,32 +517,6 @@ fun SetupScreen(onBack: () -> Unit, onGameCreated: (Long) -> Unit, viewModel: Se
                         )
                     }
                     Switch(checked = state.expansionEnabled, onCheckedChange = viewModel::setExpansionEnabled)
-                }
-            }
-            if (state.expansionEnabled) {
-                items(ExpansionCard.entries.toList()) { card ->
-                    val available = card.availableFor(state.selected.size)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(card.labelRes()))
-                            if (!available) {
-                                Text(
-                                    stringResource(R.string.setup_card_removed_two_players),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Switch(
-                            checked = available && card in state.chosenCards,
-                            enabled = available,
-                            onCheckedChange = { viewModel.setCard(card, it) },
-                        )
-                    }
                 }
             }
         }
