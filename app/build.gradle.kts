@@ -20,11 +20,11 @@ android {
         applicationId = "com.gamso.skullkingscore"
         minSdk = 26
         targetSdk = 37
-        // Overridden by the CI from the release tag (e.g. -PversionName=1.8.0 -PversionCode=1080099).
+        // Overridden by the CI from the release tag (e.g. -PversionName=1.8.1 -PversionCode=1080199).
         // versionCode = major * 1_000_000 + minor * 10_000 + patch * 100 + (99, or N for a pre-release -rcN),
         // see .github/workflows/release.yml.
-        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(1080099)
-        versionName = providers.gradleProperty("versionName").getOrElse("1.8.0")
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(1080199)
+        versionName = providers.gradleProperty("versionName").getOrElse("1.8.1")
         // Runs the instrumented tests in HiltTestApplication: each test gets its own in-memory database and settings.
         testInstrumentationRunner = "com.gamso.skullkingscore.HiltTestRunner"
     }
