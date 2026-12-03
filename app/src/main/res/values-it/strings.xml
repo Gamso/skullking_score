@@ -80,8 +80,7 @@
     <string name="setup_mode">Modalità di punteggio</string>
     <string name="setup_expansion">Espansione 2026</string>
     <string name="setup_expansion_switch">Gioca con l’espansione</string>
-    <string name="setup_expansion_desc">Attiva le carte che vuoi, una per una</string>
-    <string name="setup_card_removed_two_players">Rimossa in 2 giocatori</string>
+    <string name="setup_expansion_desc">Tutte le carte dell’espansione 2026. Quelle tolte con 2 giocatori restano fuori.</string>
     <string name="setup_start">Inizia la partita</string>
     <string name="setup_hint_min_players">Scegli almeno 2 giocatori</string>
     <string name="setup_hint_nine_players">Oltre 8 giocatori, l’espansione è obbligatoria</string>

@@ -80,8 +80,7 @@
     <string name="setup_mode">Scoring mode</string>
     <string name="setup_expansion">2026 expansion</string>
     <string name="setup_expansion_switch">Play with the expansion</string>
-    <string name="setup_expansion_desc">Enable the cards you want, one by one</string>
-    <string name="setup_card_removed_two_players">Removed with 2 players</string>
+    <string name="setup_expansion_desc">All the cards of the 2026 expansion. Those removed at 2 players are left out.</string>
     <string name="setup_start">Start the game</string>
     <string name="setup_hint_min_players">Pick at least 2 players</string>
     <string name="setup_hint_nine_players">Beyond 8 players, the expansion is required</string>
