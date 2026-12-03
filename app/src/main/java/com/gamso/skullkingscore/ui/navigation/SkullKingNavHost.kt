@@ -2,6 +2,7 @@ package com.gamso.skullkingscore.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -33,6 +34,26 @@ import com.gamso.skullkingscore.ui.share.ShareScreen
 private fun NavController.replaceFlow(route: String) {
     navigate(route) { popUpTo(Routes.HOME) }
 }
+
+/**
+ * Opens [route], or goes back to it when it is the screen just below: a round screen left for the scoreboard keeps
+ * what was being entered (the trick in progress), which a new screen would lose.
+ */
+private fun NavController.backToOrReplace(route: String) {
+    if (previousBackStackEntry?.concreteRoute() == route) safeBack() else replaceFlow(route)
+}
+
+/** The route of the entry with its arguments: "play/3/12" for "play/{gameId}/{roundId}". */
+private fun NavBackStackEntry.concreteRoute(): String? {
+    val pattern = destination.route ?: return null
+    val args = arguments
+    return ARGUMENT.replace(pattern) { match ->
+        val name = match.groupValues[1]
+        if (args != null && args.containsKey(name)) args.getLong(name).toString() else match.value
+    }
+}
+
+private val ARGUMENT = Regex("""\{(\w+)\}""")
 
 /**
  * Goes back one screen. Ignored while the current screen is already leaving (a fast double tap on the back
@@ -148,7 +169,7 @@ fun SkullKingNavHost() {
             ScoreboardScreen(
                 onBack = { navController.safeBack() },
                 onHelp = { navController.safeNavigate(Routes.HELP) },
-                onNavigate = { route -> navController.replaceFlow(route) },
+                onNavigate = { route -> navController.backToOrReplace(route) },
                 onEditRound = { roundId -> navController.safeNavigate(Routes.results(gameId, roundId)) },
                 onFinished = { navController.replaceFlow(Routes.end(gameId)) },
                 onShare = { navController.safeNavigate(Routes.share(gameId)) },
