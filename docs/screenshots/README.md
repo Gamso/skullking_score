@@ -45,20 +45,20 @@ It saves `docs/screenshots/<name>.png` and covers the notification icons that th
 ## The screenshots
 
 A game in progress is needed first: **New game** with Alice, Bastien, Camille, Dylan and Emma (in this order),
-classic scoring, expansion enabled with every card. Play rounds 1 to 4 with any bids and winners, then:
+classic scoring, with the expansion. Play rounds 1 to 4 with any bids and winners, then:
 
 | File                   | Screen                                                                                       |
 |------------------------|----------------------------------------------------------------------------------------------|
 | `new-game.png`         | New game, scrolled to the five players in seating order (taken before starting the game)      |
-| `expansion.png`        | New game, scrolled to the expansion cards, all enabled (taken before starting the game)       |
 | `bids.png`             | Round 5 bids: Alice 2, Bastien 1, Camille 0, Dylan 1, Emma 2                                  |
 | `trick-entry.png`      | Trick 4 of round 5: Bastien wins with a mermaid, one suit 14 and the Skull King captured      |
 | `play.png`             | Round state dialog (top bar icon of the trick entry), after tricks 1 to 3: Alice with the Skull King and a pirate captured, Emma with Juanita, Dylan with another card |
 | `scoreboard.png`       | Ranking tab of the scoreboard, once round 5 is confirmed                                      |
-| `score-curve.png`      | Curve tab, round 3 tapped                                                                     |
 | `home.png`             | Home screen with the game in progress                                                         |
 | `history.png`          | History, game of Oct 17, 2026 expanded                                                        |
 | `podium.png`           | That game opened: its podium                                                                  |
+| `score-curve.png`      | Game of Sep 19, 2026 opened from the history, **See the scoreboard**, Curve tab, Score, round 8 tapped |
+| `ranking-curve.png`    | Same game, Curve tab, Ranking, round 8 tapped                                                 |
 | `statistics.png`       | Statistics, Players tab, classic mode                                                         |
 | `card-statistics.png`  | Statistics, Cards tab, classic mode                                                           |
 | `head-to-head.png`     | Head-to-head Farid against Hugo, scrolled to the result                                       |
