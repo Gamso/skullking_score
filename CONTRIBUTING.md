@@ -53,7 +53,7 @@ A few principles hold the app together:
 - **Charts and images are drawn by the app.** `LineChart` is drawn with Compose and the shared images with an Android
   `Canvas`, without a chart library.
 
-Stack: Kotlin 2.4, Jetpack Compose, Hilt, Room 3, kotlinx.serialization. `minSdk` 26 (Android 8.0), `compileSdk` and
+Stack: Kotlin 2.5, Jetpack Compose, Hilt, Room 3, kotlinx.serialization. `minSdk` 26 (Android 8.0), `compileSdk` and
 `targetSdk` 37.
 
 ## Build
@@ -82,7 +82,7 @@ environment variables (see [`release.yml`](.github/workflows/release.yml)). Othe
 ```
 
 Style rules live in [`.editorconfig`](.editorconfig) (lines up to 120 characters). Detekt 2 is used in its alpha
-version, the only one compatible with Kotlin 2.4 at the moment. The instrumented tests uninstall the app when they
+version, the only one compatible with Kotlin 2.5 at the moment. The instrumented tests uninstall the app when they
 finish.
 
 ### Code coverage
