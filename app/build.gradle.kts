@@ -142,6 +142,17 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// The Hilt processor reads the Kotlin metadata of the classes with kotlin-metadata-jvm. The version Hilt brings
+// can lag behind the compiler and fail on newer metadata, so it follows the Kotlin version of the project.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
+            useVersion(libs.versions.kotlin.get())
+            because("kotlin-metadata-jvm must read the metadata written by the Kotlin compiler in use")
+        }
+    }
+}
+
 dependencies {
     implementation(project(":core-scoring"))
 
