@@ -125,6 +125,15 @@ class DomainTest {
     }
 
     @Test
+    fun rankHistoryFollowsEachScoredRoundAndSkipsTheRoundInProgress() {
+        val history = GameScoreCalculator.calculate(sampleGame()).rankHistory
+        // After round 1: Lea 20, Tom 10, Ines 10. After round 2: Lea 10, Tom 70, Ines 30.
+        assertEquals(2, history.size)
+        assertEquals(mapOf(1L to 1, 2L to 2, 3L to 2), history[0])
+        assertEquals(mapOf(1L to 3, 2L to 1, 3L to 2), history[1])
+    }
+
+    @Test
     fun harryBidCorrectionChangesTheScore() {
         val details = GameDetails(
             game(),
