@@ -363,6 +363,14 @@
     <string name="curve_round_detail">Ronda %1$d (%2$d cartas)</string>
     <string name="curve_round_line">%1$s (total %2$s)</string>
     <string name="curve_tap_hint">Toca el gráfico para ver una ronda al detalle. Usa los chips para mostrar u ocultar jugadores.</string>
+    <string name="curve_mode_score">Puntos</string>
+    <string name="curve_mode_rank">Clasificación</string>
+    <string name="curve_rank_summary_line">%1$s: puesto %2$d tras %3$d rondas</string>
+    <string name="curve_rank_axis">Clasificación tras cada ronda, en %1$d rondas.</string>
+    <string name="curve_rank_position">%1$d. %2$s</string>
+    <string name="curve_rank_total">total %1$s</string>
+    <string name="curve_rank_up">Sube %1$d</string>
+    <string name="curve_rank_down">Baja %1$d</string>
 
     <!-- V2 : jalon 2, statistiques -->
     <plurals name="stats_games_count">

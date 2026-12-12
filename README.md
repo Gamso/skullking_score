@@ -60,7 +60,7 @@ A mistake? Undo the last trick, or correct any past round: the whole game is rec
 - Live events (Loot, Davy Jones' Locker) attached to the trick, cancellable log
 - Non-blocking consistency warnings (more tricks than cards, a card entered twice…)
 - Dealer tracking: the table order is the list order, and the dealer moves on every round
-- Scoreboard as a ranking, a table (tap a cell to see the calculation) and a score curve
+- Scoreboard as a ranking, a table (tap a cell to see the calculation) and a curve of the score or of the rank of each player, round by round
 - Keeps the screen on while a game is in progress
 
 **After the game**

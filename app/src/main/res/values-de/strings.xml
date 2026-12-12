@@ -363,6 +363,14 @@
     <string name="curve_round_detail">Runde %1$d (%2$d Karten)</string>
     <string name="curve_round_line">%1$s (Summe %2$s)</string>
     <string name="curve_tap_hint">Tippe auf das Diagramm, um eine Runde im Detail zu sehen. Mit den Chips blendest du Spieler ein oder aus.</string>
+    <string name="curve_mode_score">Punkte</string>
+    <string name="curve_mode_rank">Platzierung</string>
+    <string name="curve_rank_summary_line">%1$s: Platz %2$d nach %3$d Runden</string>
+    <string name="curve_rank_axis">Platzierung nach jeder Runde, über %1$d Runden.</string>
+    <string name="curve_rank_position">%1$d. %2$s</string>
+    <string name="curve_rank_total">Summe %1$s</string>
+    <string name="curve_rank_up">Steigt um %1$d</string>
+    <string name="curve_rank_down">Fällt um %1$d</string>
 
     <!-- V2 : jalon 2, statistiques -->
     <plurals name="stats_games_count">
