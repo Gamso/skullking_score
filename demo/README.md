@@ -2,10 +2,10 @@
 
 `skullking-demo.json` is a backup in the app's format (JSON export, version 1) that contains:
 
-- **12 players**: Alice, Bastien, Camille, Dylan, Emma, Farid, Gaëlle, Hugo, Inès, Jules, Karim, Lola;
+- **12 players**: Alice, Bastien, Camille, Dylan, Emma, Farid, Gaëlle, Hugo, Inès, Jules, Karim, Lola,
 - **40 finished games** from January 2025 to October 2026, with a varying number of players (3 to 8), the three
   scoring modes, tables with or without the expansion, round by round and trick by trick (winner, winning card and
-  pirate, captured cards, Rascal wager, Harry adjustment, Loots, Davy Jones' Locker);
+  pirate, captured cards, Rascal wager, Harry adjustment, Loots, Davy Jones' Locker),
 - more than 400 rounds, i.e. about 2,500 tricks: enough to fill the history (search and filters), the charts, the
   statistics and the head-to-head.
 
