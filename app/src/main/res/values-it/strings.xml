@@ -363,6 +363,14 @@
     <string name="curve_round_detail">Giro %1$d (%2$d carte)</string>
     <string name="curve_round_line">%1$s (totale %2$s)</string>
     <string name="curve_tap_hint">Tocca il grafico per vedere un giro nel dettaglio. Usa i chip per mostrare o nascondere i giocatori.</string>
+    <string name="curve_mode_score">Punti</string>
+    <string name="curve_mode_rank">Classifica</string>
+    <string name="curve_rank_summary_line">%1$s: posizione %2$d dopo %3$d giri</string>
+    <string name="curve_rank_axis">Classifica dopo ogni giro, su %1$d giri.</string>
+    <string name="curve_rank_position">%1$d. %2$s</string>
+    <string name="curve_rank_total">totale %1$s</string>
+    <string name="curve_rank_up">Sale di %1$d</string>
+    <string name="curve_rank_down">Scende di %1$d</string>
 
     <!-- V2 : jalon 2, statistiques -->
     <plurals name="stats_games_count">
