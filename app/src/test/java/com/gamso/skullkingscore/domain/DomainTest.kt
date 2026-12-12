@@ -286,7 +286,8 @@ class DomainTest {
         val lines = csv.trim().lines()
         assertEquals(1 + 2 * 3, lines.size) // header + 2 validated rounds x 3 players
         assertTrue(lines[0].startsWith("date;partie;mode;manche"))
-        assertTrue(csv.contains("\"Inès; \"\"la\"\" pirate\""))
+        // The name is quoted and its own quotes are doubled: "Inès; ""la"" pirate"
+        assertTrue(csv.contains(""""Inès; ""la"" pirate""""))
         val leaRound2 = lines.first { it.contains("CLASSIC;2;non;2;Léa") }
         assertTrue(leaRound2.endsWith(";-10;10"))
         assertEquals(2, CsvExporter.export(listOf(sampleGame()), playerId = tom.id).trim().lines().size - 1)
