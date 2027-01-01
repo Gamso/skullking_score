@@ -1,5 +1,6 @@
 package com.gamso.skullkingscore.data.repository
 
+import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import com.gamso.skullkingscore.core.Bonus
 import com.gamso.skullkingscore.core.ExpansionCard
@@ -13,7 +14,6 @@ import com.gamso.skullkingscore.data.local.GamePlayerEntity
 import com.gamso.skullkingscore.data.local.LootLinkEntity
 import com.gamso.skullkingscore.data.local.PENDING_WINNER
 import com.gamso.skullkingscore.data.local.PlayerDao
-import com.gamso.skullkingscore.data.local.PlayerRoundEntity
 import com.gamso.skullkingscore.data.local.RawData
 import com.gamso.skullkingscore.data.local.RoundEntity
 import com.gamso.skullkingscore.data.local.SkullKingDatabase
@@ -36,12 +36,17 @@ import com.gamso.skullkingscore.domain.repository.ScoreUpdate
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 @Singleton
 class GameRepositoryImpl @Inject constructor(
@@ -50,48 +55,37 @@ class GameRepositoryImpl @Inject constructor(
     private val playerDao: PlayerDao,
 ) : GameRepository {
 
-    private data class RoundData(
-        val rounds: List<RoundEntity>,
-        val playerRounds: List<PlayerRoundEntity>,
-        val loots: List<LootLinkEntity>,
-        val captures: List<DavyJonesCaptureEntity>,
-        val tricks: List<TrickEntity>,
-    )
-
     // Nested calls reuse the transaction's connection (a savepoint), so they see its pending writes.
     override suspend fun <R> inTransaction(block: suspend () -> R): R = database.withWriteTransaction { block() }
 
-    override fun observeGame(gameId: Long): Flow<GameDetails?> {
-        val header = combine(
-            gameDao.observeGame(gameId),
-            gameDao.observeGamePlayers(gameId),
-            playerDao.observeAll(),
-        ) { game, seats, players -> Triple(game, seats, players) }
-        val body = combine(
-            gameDao.observeRounds(gameId),
-            gameDao.observePlayerRounds(gameId),
-            gameDao.observeLoots(gameId),
-            gameDao.observeCaptures(gameId),
-            gameDao.observeTricks(gameId),
-        ) { rounds, entries, loots, captures, tricks -> RoundData(rounds, entries, loots, captures, tricks) }
-        return combine(header, body) { (game, seats, players), data ->
-            RawData(
-                games = listOfNotNull(game),
-                gamePlayers = seats,
-                players = players,
-                rounds = data.rounds,
-                playerRounds = data.playerRounds,
-                loots = data.loots,
-                captures = data.captures,
-                tricks = data.tricks,
-            ).assemble().firstOrNull()
-        }
-    }
+    /**
+     * Result of [read] now, then each time a table of the games changes. [read] makes a single snapshot of the
+     * database, so a transaction is seen as a whole: never a trick without its entries. Observing each table apart
+     * would emit once per table, with mixed states in between. Runs off the main thread.
+     */
+    private fun <T> observe(read: suspend () -> T): Flow<T> = database.invalidationTracker
+        .createFlow(
+            "games",
+            "game_players",
+            "players",
+            "rounds",
+            "player_rounds",
+            "loot_links",
+            "davy_jones_captures",
+            "tricks",
+        )
+        .conflate()
+        .map { read() }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
+
+    override fun observeGame(gameId: Long): Flow<GameDetails?> = observe { getGame(gameId) }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeInProgressGame(): Flow<GameDetails?> = gameDao.observeInProgress().flatMapLatest { game ->
-        if (game == null) flowOf(null) else observeGame(game.id)
-    }
+    override fun observeInProgressGame(): Flow<GameDetails?> = gameDao.observeInProgress()
+        .map { it?.id }
+        .distinctUntilChanged()
+        .flatMapLatest { gameId -> if (gameId == null) flowOf(null) else observeGame(gameId) }
 
     override fun observeSummaries(): Flow<List<GameSummary>> = combine(
         gameDao.observeGames(),
@@ -111,36 +105,39 @@ class GameRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun observeAllGames(): Flow<List<GameDetails>> {
-        val header = combine(
-            gameDao.observeGames(),
-            gameDao.observeAllGamePlayers(),
-            playerDao.observeAll(),
-        ) { games, seats, players -> Triple(games, seats, players) }
-        val body = combine(
-            gameDao.observeAllRounds(),
-            gameDao.observeAllPlayerRounds(),
-            gameDao.observeAllLoots(),
-            gameDao.observeAllCaptures(),
-            gameDao.observeAllTricks(),
-        ) { rounds, entries, loots, captures, tricks -> RoundData(rounds, entries, loots, captures, tricks) }
-        return combine(header, body) { (games, seats, players), data ->
+    override fun observeAllGames(): Flow<List<GameDetails>> = observe { getAllGames() }
+
+    /** Inside [inTransaction], reads the pending writes of the transaction. */
+    override suspend fun getGame(gameId: Long): GameDetails? {
+        val raw = database.withReadTransaction {
             RawData(
-                games,
-                seats,
-                players,
-                data.rounds,
-                data.playerRounds,
-                data.loots,
-                data.captures,
-                data.tricks,
-            ).assemble()
+                games = listOfNotNull(gameDao.getGame(gameId)),
+                gamePlayers = gameDao.getGamePlayers(gameId),
+                players = playerDao.getAll(),
+                rounds = gameDao.getRounds(gameId),
+                playerRounds = gameDao.getPlayerRounds(gameId),
+                loots = gameDao.getLoots(gameId),
+                captures = gameDao.getCaptures(gameId),
+                tricks = gameDao.getTricks(gameId),
+            )
         }
+        return raw.assemble().firstOrNull()
     }
 
-    override suspend fun getGame(gameId: Long): GameDetails? = observeGame(gameId).first()
-
-    override suspend fun getAllGames(): List<GameDetails> = observeAllGames().first()
+    override suspend fun getAllGames(): List<GameDetails> = withContext(Dispatchers.Default) {
+        database.withReadTransaction {
+            RawData(
+                games = gameDao.getAllGames(),
+                gamePlayers = gameDao.getAllGamePlayers(),
+                players = playerDao.getAll(),
+                rounds = gameDao.getAllRounds(),
+                playerRounds = gameDao.getAllPlayerRounds(),
+                loots = gameDao.getAllLoots(),
+                captures = gameDao.getAllCaptures(),
+                tricks = gameDao.getAllTricks(),
+            )
+        }.assemble()
+    }
 
     override suspend fun createGame(
         playerIds: List<Long>,
