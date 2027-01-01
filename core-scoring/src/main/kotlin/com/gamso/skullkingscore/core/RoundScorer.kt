@@ -39,8 +39,15 @@ data class ScoreBreakdown(
 ) {
     val bonusEntered: Int get() = bonusLines.sumOf { it.points }
 
-    /** True if bonuses were entered but do not count (missed bid). */
+    /** True if bonuses were entered but do not count, or only half of them (missed bid). */
     val bonusDiscarded: Boolean get() = bonusLines.any { it.count != 0 } && bonusApplied != bonusEntered.toDouble()
+
+    /** Points of [line] actually added to the score: none on a missed bid, half on a Rascal bid missed by one. */
+    fun appliedPoints(line: BonusLine): Double = when {
+        bonusEntered != 0 -> line.points * bonusApplied / bonusEntered
+        success -> line.points.toDouble()
+        else -> 0.0
+    }
 }
 
 object RoundScorer {

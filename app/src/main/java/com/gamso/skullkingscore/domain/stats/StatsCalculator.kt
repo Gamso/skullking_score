@@ -98,7 +98,7 @@ data class PlayerStats(
     val zeroBids: Int,
     val zeroBidsSucceeded: Int,
     /** Bonus points actually scored, by type. */
-    val bonusPoints: Map<BonusType, Int>,
+    val bonusPoints: Map<BonusType, Double>,
     val monthly: List<MonthlyPoint>,
     val headToHead: List<HeadToHead>,
     /** Tricks won with each card, when it was entered. */
@@ -211,7 +211,7 @@ object StatsCalculator {
         var best: RoundRecord? = null
         var worst: RoundRecord? = null
         val sizes = mutableMapOf<RoundSize, SuccessRate>()
-        val bonus = mutableMapOf<BonusType, Int>()
+        val bonus = mutableMapOf<BonusType, Double>()
         val monthRounds = mutableMapOf<YearMonth, Pair<Int, Int>>() // (rounds, successful)
         val monthTotals = mutableMapOf<YearMonth, MutableList<Double>>()
         var rascalTried = 0
@@ -245,8 +245,8 @@ object StatsCalculator {
                     zeroStreak = if (breakdown.success) zeroStreak + 1 else 0
                     longestZero = maxOf(longestZero, zeroStreak)
                 }
-                if (!breakdown.bonusDiscarded) {
-                    breakdown.bonusLines.forEach { bonus[it.type] = (bonus[it.type] ?: 0) + it.points }
+                breakdown.bonusLines.forEach {
+                    bonus[it.type] = (bonus[it.type] ?: 0.0) + breakdown.appliedPoints(it)
                 }
                 round.details.tricks.filter { it.winnerId == player.id }.forEach { trick ->
                     if (trick.rascalWager > 0) {

@@ -311,4 +311,31 @@ class RoundScorerTest {
         assertFalse(ExpansionCard.ZERO_FOURTEEN.availableFor(2))
         assertTrue(ExpansionCard.SEVENS.availableFor(2))
     }
+
+    // --- Share of each bonus line in the score ---
+
+    @Test
+    fun theAppliedPointsOfTheBonusLinesFollowTheBid() {
+        fun applied(mode: ScoringMode, tricks: Int): List<Double> {
+            val p = player(1, 2, tricks, Bonus(black14 = 1, eights = 1))
+            val breakdown = RoundScorer.scorePlayer(mode, 4, p, lootCount = 0)
+            return breakdown.bonusLines.map(breakdown::appliedPoints)
+        }
+        assertEquals(listOf(20.0, 5.0), applied(ScoringMode.CLASSIC, 2))
+        assertEquals(listOf(0.0, 0.0), applied(ScoringMode.CLASSIC, 3))
+        // Rascal: half of the bonuses on a bid missed by one, nothing beyond.
+        assertEquals(listOf(10.0, 2.5), applied(ScoringMode.RASCAL, 3))
+        assertEquals(listOf(0.0, 0.0), applied(ScoringMode.RASCAL, 4))
+    }
+
+    @Test
+    fun bonusesThatCancelOutAreWorthNothingOnAMissedBid() {
+        fun applied(tricks: Int): List<Double> {
+            val p = player(1, 1, tricks, Bonus(eights = 1, sevens = 1))
+            val breakdown = RoundScorer.scorePlayer(ScoringMode.CLASSIC, 4, p, lootCount = 0)
+            return breakdown.bonusLines.map(breakdown::appliedPoints)
+        }
+        assertEquals(listOf(5.0, -5.0), applied(1))
+        assertEquals(listOf(0.0, 0.0), applied(2))
+    }
 }

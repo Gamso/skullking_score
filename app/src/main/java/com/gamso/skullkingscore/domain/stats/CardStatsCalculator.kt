@@ -15,7 +15,7 @@ data class WagerStats(val attempts: Int, val successes: Int, val netPoints: Int)
 data class LootStats(val total: Int, val validated: Int, val byPlayer: List<Pair<String, Int>>)
 
 /** Number of cards captured of one kind and the points they were worth. */
-data class CaptureStats(val count: Int, val points: Int)
+data class CaptureStats(val count: Int, val points: Double)
 
 /** Kraken: tricks destroyed, and how bids went in rounds where one was destroyed or not. */
 data class KrakenStats(val destroyedTricks: Int, val roundsWithDestroyed: SuccessRate, val roundsWithout: SuccessRate)
@@ -52,7 +52,7 @@ data class CardStats(
     val harryAdjustments: Map<Int, SuccessRate>,
     val loots: LootStats,
     val davyJonesMonsters: Map<SeaMonster, Int>,
-    val davyJonesPoints: Int,
+    val davyJonesPoints: Double,
     /** For each card, how many of its trick wins happened in the first, middle and last third of a round. */
     val timing: Map<WinningCard, List<Int>>,
     val kraken: KrakenStats,
@@ -88,7 +88,7 @@ object CardStatsCalculator {
         var bonusPoints = 0.0
         var lootTotal = 0
         var lootValid = 0
-        var davyPoints = 0
+        var davyPoints = 0.0
         var destroyed = 0
         var krakenWith = SuccessRate(0, 0)
         var krakenWithout = SuccessRate(0, 0)
@@ -141,9 +141,9 @@ object CardStatsCalculator {
             bonusPoints += breakdown.bonusApplied
             if (breakdown.bonusApplied != 0.0) playerRoundsWithBonus++
             breakdown.bonusLines.filter { it.count != 0 }.forEach { line ->
-                val previous = captures[line.type] ?: CaptureStats(0, 0)
-                // Bonuses entered on a missed bid are counted as captured but are worth nothing.
-                val points = if (breakdown.bonusDiscarded) 0 else line.points
+                val previous = captures[line.type] ?: CaptureStats(0, 0.0)
+                // Bonuses entered on a missed bid are counted as captured, for the points they really scored.
+                val points = breakdown.appliedPoints(line)
                 captures[line.type] = CaptureStats(previous.count + line.count, previous.points + points)
                 if (line.type == BonusType.DAVY_JONES) davyPoints += points
             }
