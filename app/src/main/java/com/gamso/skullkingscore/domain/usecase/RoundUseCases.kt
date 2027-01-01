@@ -10,6 +10,7 @@ import com.gamso.skullkingscore.domain.model.GameDetails
 import com.gamso.skullkingscore.domain.model.PlayerRound
 import com.gamso.skullkingscore.domain.model.Round
 import com.gamso.skullkingscore.domain.model.RoundPhase
+import com.gamso.skullkingscore.domain.model.Trick
 import com.gamso.skullkingscore.domain.model.TrickDraft
 import com.gamso.skullkingscore.domain.model.currentRoundNumber
 import com.gamso.skullkingscore.domain.repository.EntryChange
@@ -17,6 +18,7 @@ import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.repository.ScoreUpdate
 import com.gamso.skullkingscore.domain.repository.setDealer
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
+import com.gamso.skullkingscore.domain.scoring.PlayerTrickTotals
 import com.gamso.skullkingscore.domain.scoring.TrickAggregator
 import javax.inject.Inject
 
@@ -116,22 +118,33 @@ class EditRoundUseCase @Inject constructor(
 
     /**
      * Changes the bid of a player during play, by [step] on the stored bid (fast taps all count). The bid adjusted
-     * by Harry the Giant in the tricks already entered follows the new bid. Returns the bid before and after.
+     * by Harry the Giant in the tricks already entered follows the new bid, the rest of the entry does not change.
+     * Returns the bid before and after.
      */
     suspend fun stepBid(gameId: Long, roundId: Long, playerId: Long, step: Int): Pair<Int, Int>? = write(gameId) {
-        val cards = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId }?.round?.cardsDealt
-            ?: return@write null
-        val change = games.updateEntry(roundId, playerId) { it.copy(bid = (it.bid + step).coerceIn(0, cards)) }
-            ?: return@write null
-        syncFromTricks(gameId, roundId)
+        val round = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId } ?: return@write null
+        val cards = round.round.cardsDealt
+        val change = games.updateEntry(roundId, playerId) {
+            it.withBid((it.bid + step).coerceIn(0, cards), round.tricks, cards)
+        } ?: return@write null
         change.before.bid to change.after.bid
     }
 
     /** Sets the bid of a player during play, keeping the Harry the Giant adjustment (undo / redo). */
-    suspend fun setBid(gameId: Long, roundId: Long, playerId: Long, bid: Int) = write(gameId) {
-        games.updateEntry(roundId, playerId) { it.copy(bid = bid) }
-        syncFromTricks(gameId, roundId)
+    suspend fun setBid(gameId: Long, roundId: Long, playerId: Long, bid: Int) = write<Unit>(gameId) {
+        val round = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId } ?: return@write
+        games.updateEntry(roundId, playerId) { it.withBid(bid, round.tricks, round.round.cardsDealt) }
     }
+
+    /** The entry with a new bid, adjusted by Harry the Giant in the [tricks] of the round. */
+    private fun PlayerRound.withBid(bid: Int, tricks: List<Trick>, cards: Int): PlayerRound {
+        val adjustment = TrickAggregator.aggregate(tricks).perPlayer[playerId]?.bidAdjustment ?: 0
+        return copy(bid = bid, finalBid = adjustedBid(bid, adjustment, cards))
+    }
+
+    /** The final bid after Harry the Giant, or `null` when he changed nothing. */
+    private fun adjustedBid(bid: Int, adjustment: Int, cards: Int): Int? =
+        if (adjustment == 0) null else (bid + adjustment).coerceIn(0, cards)
 
     suspend fun setPhase(gameId: Long, roundId: Long, phase: RoundPhase) =
         updateRound(gameId, roundId) { it.copy(phase = phase) }
@@ -173,6 +186,7 @@ class EditRoundUseCase @Inject constructor(
         lootPlayerIds: List<Long> = emptyList(),
         chests: List<Pair<Long, Set<SeaMonster>>> = emptyList(),
     ): TrickEventIds = write(gameId) {
+        val before = tricksOf(gameId, roundId)
         val ids = TrickEventIds(
             lootIds = lootPlayerIds.map { games.addLoot(roundId, it, null, number) },
             captureIds = chests.map { (playerId, creatures) ->
@@ -181,7 +195,7 @@ class EditRoundUseCase @Inject constructor(
         )
         games.upsertTrick(roundId, number, draft)
         games.setLootWinner(roundId, number, draft.winnerId)
-        syncFromTricks(gameId, roundId)
+        syncFromTricks(gameId, roundId, before)
         ids
     }
 
@@ -191,6 +205,7 @@ class EditRoundUseCase @Inject constructor(
      */
     suspend fun undoTrick(gameId: Long, roundId: Long, number: Int, before: TrickDraft?, events: TrickEventIds) =
         write(gameId) {
+            val tricksBefore = tricksOf(gameId, roundId)
             events.lootIds.forEach { games.cancelLoot(it) }
             events.captureIds.forEach { games.cancelDavyJones(it) }
             if (before == null) {
@@ -199,7 +214,7 @@ class EditRoundUseCase @Inject constructor(
                 games.upsertTrick(roundId, number, before)
             }
             games.setLootWinner(roundId, number, before?.winnerId)
-            syncFromTricks(gameId, roundId)
+            syncFromTricks(gameId, roundId, tricksBefore)
         }
 
     /** Cancels the last trick entered. */
@@ -208,28 +223,45 @@ class EditRoundUseCase @Inject constructor(
         val last = round.tricks.lastOrNull() ?: return@write
         games.deleteTrick(roundId, last.number)
         games.setLootWinner(roundId, last.number, null)
-        syncFromTricks(gameId, roundId)
+        syncFromTricks(gameId, roundId, round.tricks)
     }
 
-    /** Copies the tricks into the entries and the round. Called inside the transaction of the caller. */
-    private suspend fun syncFromTricks(gameId: Long, roundId: Long) {
+    private suspend fun tricksOf(gameId: Long, roundId: Long): List<Trick> =
+        games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId }?.tricks.orEmpty()
+
+    /**
+     * Copies into the entries and the round what changed in the tricks since [before], and only that: the values
+     * corrected by hand in the results of the round stay. The first trick of a round fills in everything. Called
+     * inside the transaction of the caller.
+     */
+    private suspend fun syncFromTricks(gameId: Long, roundId: Long, before: List<Trick>) {
         val details = games.getGame(gameId) ?: return
         val round = details.rounds.firstOrNull { it.round.id == roundId } ?: return
-        val totals = TrickAggregator.aggregate(round.tricks)
+        val first = before.isEmpty()
+        val old = TrickAggregator.aggregate(before)
+        val new = TrickAggregator.aggregate(round.tricks)
+
+        fun <V> updated(current: V, was: V, now: V): V = if (first || was != now) now else current
         details.game.players.forEach { player ->
-            val mine = totals.perPlayer[player.id]
+            val was = old.perPlayer[player.id] ?: NO_TRICK
+            val now = new.perPlayer[player.id] ?: NO_TRICK
+            if (!first && was == now) return@forEach
             games.updateEntry(roundId, player.id) {
                 it.copy(
-                    tricks = mine?.tricks ?: 0,
-                    bonus = mine?.bonus ?: Bonus.NONE,
-                    rascalWager = mine?.rascalWager ?: 0,
-                    finalBid = mine?.bidAdjustment?.takeIf { it != 0 }?.let { delta ->
-                        (it.bid + delta).coerceIn(0, round.round.cardsDealt)
+                    tricks = updated(it.tricks, was.tricks, now.tricks),
+                    bonus = updated(it.bonus, was.bonus, now.bonus),
+                    rascalWager = updated(it.rascalWager, was.rascalWager, now.rascalWager),
+                    finalBid = if (first || was.bidAdjustment != now.bidAdjustment) {
+                        adjustedBid(it.bid, now.bidAdjustment, round.round.cardsDealt)
+                    } else {
+                        it.finalBid
                     },
                 )
             }
         }
-        games.updateRound(roundId) { it.copy(discardedTricks = totals.destroyed) }
+        if (first || old.destroyed != new.destroyed) {
+            games.updateRound(roundId) { it.copy(discardedTricks = new.destroyed) }
+        }
     }
 
     suspend fun cancelLoot(gameId: Long, lootId: Long) = write(gameId) { games.cancelLoot(lootId) }
@@ -242,6 +274,11 @@ class EditRoundUseCase @Inject constructor(
         if (last.phase != RoundPhase.SCORED) return null
         setPhase(gameId, last.id, RoundPhase.PLAYING)
         return last.id
+    }
+
+    private companion object {
+        /** Totals of a player who won no trick. */
+        val NO_TRICK = PlayerTrickTotals(0, Bonus.NONE)
     }
 }
 
