@@ -108,7 +108,7 @@ class BidsViewModel @Inject constructor(
         val cards = state.value?.cards ?: return
         viewModelScope.launch {
             val apply: suspend (Int, Int?) -> Unit = { newBid, newFinal ->
-                edit.updateEntry(gameId, roundId, playerId) { it.copy(bid = newBid, finalBid = newFinal) }
+                edit.restoreBid(gameId, roundId, playerId, newBid, newFinal)
             }
             val (before, after) = edit.updateEntry(gameId, roundId, playerId) {
                 it.copy(bid = (it.bid + step).coerceIn(0, cards), finalBid = null)
