@@ -99,6 +99,7 @@ import java.text.DateFormat
 import java.time.LocalDate
 import java.util.Date
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -109,6 +110,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class ExportFormat { CSV, JSON }
 
@@ -194,7 +196,7 @@ class HistoryViewModel @Inject constructor(
             ExportFormat.CSV -> ExportFile(
                 files.writeShareable(
                     "skullking-$stamp.csv",
-                    CsvExporter.export(selected, filter.playerId),
+                    withContext(Dispatchers.Default) { CsvExporter.export(selected, filter.playerId) },
                     withBom = true,
                 ),
                 "text/csv",
