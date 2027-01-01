@@ -11,6 +11,7 @@ object BackupValidator {
     private const val WAGER_STEP = 10
     private val WAGERS = setOf(0, WAGER_STEP, 2 * WAGER_STEP)
     private val BID_ADJUSTMENTS = -1..1
+    private val BIDS = 0..DeckRules.MAX_CARDS_PER_ROUND
 
     /** @throws InvalidBackupException on the first inconsistent value */
     fun validate(dto: BackupDto) {
@@ -35,8 +36,9 @@ object BackupValidator {
         val players = round.entries.map { it.playerUuid }
         ensure(players.toSet().size == players.size, where) { "two entries for the same player" }
         round.entries.forEach { e ->
-            ensure(e.bid in 0..cards, where) { "bid ${e.bid}" }
-            ensure(e.finalBid == null || e.finalBid in 0..cards, where) { "final bid ${e.finalBid}" }
+            // Not limited to the cards dealt: up to version 1.9.0, an undo could write a bid above them.
+            ensure(e.bid in BIDS, where) { "bid ${e.bid}" }
+            ensure(e.finalBid == null || e.finalBid in BIDS, where) { "final bid ${e.finalBid}" }
             ensure(e.tricks in 0..cards, where) { "tricks ${e.tricks}" }
             // Sum of the wagers of the tricks won: 0, 10 or 20 in a normal game, never negative.
             ensure(e.rascalWager >= 0 && e.rascalWager % WAGER_STEP == 0, where) { "Rascal wager ${e.rascalWager}" }
