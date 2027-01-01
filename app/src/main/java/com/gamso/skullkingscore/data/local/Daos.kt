@@ -123,8 +123,12 @@ interface GameDao {
     @Insert
     suspend fun insertLoot(loot: LootLinkEntity): Long
 
-    @Query("UPDATE loot_links SET cancelledAt = :cancelledAt WHERE id = :id AND cancelledAt IS NULL")
-    suspend fun cancelLoot(id: Long, cancelledAt: Long)
+    /** A Loot already cancelled keeps its time. [cancelledAt] `null` brings it back. */
+    @Query(
+        "UPDATE loot_links SET cancelledAt = :cancelledAt " +
+            "WHERE id = :id AND (cancelledAt IS NULL OR :cancelledAt IS NULL)",
+    )
+    suspend fun cancelLoot(id: Long, cancelledAt: Long?)
 
     @Query("SELECT * FROM davy_jones_captures ORDER BY createdAt")
     fun observeAllCaptures(): Flow<List<DavyJonesCaptureEntity>>
@@ -138,8 +142,12 @@ interface GameDao {
     @Insert
     suspend fun insertCapture(capture: DavyJonesCaptureEntity): Long
 
-    @Query("UPDATE davy_jones_captures SET cancelledAt = :cancelledAt WHERE id = :id AND cancelledAt IS NULL")
-    suspend fun cancelCapture(id: Long, cancelledAt: Long)
+    /** A capture already cancelled keeps its time. [cancelledAt] `null` brings it back. */
+    @Query(
+        "UPDATE davy_jones_captures SET cancelledAt = :cancelledAt " +
+            "WHERE id = :id AND (cancelledAt IS NULL OR :cancelledAt IS NULL)",
+    )
+    suspend fun cancelCapture(id: Long, cancelledAt: Long?)
 
     // --- Tricks ---
 

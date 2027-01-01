@@ -269,9 +269,11 @@ class GameRepositoryImpl @Inject constructor(
     override suspend fun setLootWinner(roundId: Long, trickNumber: Int, winnerId: Long?) =
         gameDao.setLootWinner(roundId, trickNumber, winnerId ?: PENDING_WINNER)
 
-    override suspend fun cancelLoot(lootId: Long) = gameDao.cancelLoot(lootId, System.currentTimeMillis())
+    override suspend fun cancelLoot(lootId: Long, cancelled: Boolean) =
+        gameDao.cancelLoot(lootId, System.currentTimeMillis().takeIf { cancelled })
 
-    override suspend fun cancelDavyJones(captureId: Long) = gameDao.cancelCapture(captureId, System.currentTimeMillis())
+    override suspend fun cancelDavyJones(captureId: Long, cancelled: Boolean) =
+        gameDao.cancelCapture(captureId, System.currentTimeMillis().takeIf { cancelled })
 
     override suspend fun updateScores(scores: List<ScoreUpdate>) {
         database.withWriteTransaction {
