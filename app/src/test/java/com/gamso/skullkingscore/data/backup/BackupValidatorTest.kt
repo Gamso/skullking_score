@@ -77,14 +77,21 @@ class BackupValidatorTest {
     @Test
     fun bidsTricksAndBonusesAreBounded() {
         assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(bid = -1), entryBob)) })
-        assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(bid = 2), entryBob)) })
-        assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(finalBid = 2), entryBob)) })
+        assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(bid = 11), entryBob)) })
+        assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(finalBid = 11), entryBob)) })
         assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(tricks = -1), entryBob)) })
         assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(tricks = 2), entryBob)) })
         assertInvalid(withRound { it.copy(entries = listOf(entryAnn.copy(rascalWager = 15), entryBob)) })
         assertInvalid(
             withRound { it.copy(entries = listOf(entryAnn.copy(bonus = BonusDto(colored14 = -1)), entryBob)) },
         )
+    }
+
+    /** Written by the versions where an undo could put back a bid above the cards dealt. */
+    @Test
+    fun aBidAboveTheCardsDealtDoesNotMakeTheFileInvalid() {
+        BackupValidator.validate(withRound { it.copy(entries = listOf(entryAnn.copy(bid = 2), entryBob)) })
+        BackupValidator.validate(withRound { it.copy(entries = listOf(entryAnn.copy(finalBid = 2), entryBob)) })
     }
 
     @Test
