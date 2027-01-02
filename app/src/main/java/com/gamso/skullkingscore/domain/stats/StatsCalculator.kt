@@ -7,6 +7,7 @@ import com.gamso.skullkingscore.core.WinningCard
 import com.gamso.skullkingscore.domain.model.GameDetails
 import com.gamso.skullkingscore.domain.model.GameStatus
 import com.gamso.skullkingscore.domain.model.Player
+import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.model.ScoredGame
 import com.gamso.skullkingscore.domain.scoring.GameScoreCalculator
 import java.time.Instant
@@ -145,7 +146,7 @@ data class StatsOverview(val gamesCount: Int)
 
 object StatsCalculator {
 
-    /** Finished games kept by the filter, scored. */
+    /** Finished games kept by the filter, scored. A game finished before its first scored round has no result. */
     fun select(games: List<GameDetails>, filter: StatsFilter): List<ScoredGame> = games
         .filter { it.game.status == GameStatus.FINISHED }
         .filter { it.game.mode == filter.mode }
@@ -168,6 +169,7 @@ object StatsCalculator {
                 RulesFilter.CUSTOM -> !it.game.rules.isOfficial
             }
         }
+        .filter { game -> game.rounds.any { it.round.phase == RoundPhase.SCORED } }
         .map { GameScoreCalculator.calculate(it) }
         .sortedBy { it.game.startedAt }
 
