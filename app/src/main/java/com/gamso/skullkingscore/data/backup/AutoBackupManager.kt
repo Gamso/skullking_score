@@ -3,6 +3,7 @@ package com.gamso.skullkingscore.data.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.Log
 import com.gamso.skullkingscore.di.ApplicationScope
 import com.gamso.skullkingscore.domain.repository.AppSettings
 import com.gamso.skullkingscore.domain.repository.BackupRepository
@@ -10,7 +11,8 @@ import com.gamso.skullkingscore.domain.repository.GameRepository
 import com.gamso.skullkingscore.domain.repository.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
-import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -73,16 +75,31 @@ class AutoBackupManager @Inject constructor(
         ok
     }
 
+    /** The file of the day is only deleted once the new one is written: a failure never loses a backup. */
     private fun write(tree: Uri, json: String) {
         val resolver = context.contentResolver
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val rotation = planBackupRotation(listBackups(tree), LocalDate.now())
-        rotation.replaced.forEach { DocumentsContract.deleteDocument(resolver, it) }
+        val rotation = planBackupRotation(listBackups(tree), LocalDateTime.now())
         val target = DocumentsContract.createDocument(resolver, parent, "application/json", rotation.fileName)
             ?: throw IOException("Could not create the file")
-        resolver.openOutputStream(target)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-            ?: throw IOException("Could not write the file")
-        rotation.obsolete.forEach { DocumentsContract.deleteDocument(resolver, it) }
+        try {
+            resolver.openOutputStream(target)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                ?: throw IOException("Could not write the file")
+        } catch (e: IOException) {
+            // No truncated file left among the backups.
+            deleteQuietly(target)
+            throw e
+        }
+        (rotation.replaced + rotation.obsolete).forEach(::deleteQuietly)
+    }
+
+    /** The backup does not depend on the cleaning: a file that cannot be deleted stays until the next one. */
+    private fun deleteQuietly(document: Uri) {
+        try {
+            DocumentsContract.deleteDocument(context.contentResolver, document)
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not delete an old backup", e)
+        }
     }
 
     /** Backup files in the folder: (document URI, display name). */
@@ -106,10 +123,14 @@ class AutoBackupManager @Inject constructor(
     }
 }
 
+private const val TAG = "AutoBackup"
 private const val PREFIX = "skullking-"
 private const val KEPT_BACKUPS = 10
 private const val ONE_DAY_MS = 24 * 60 * 60 * 1000L
-private val BACKUP_NAME = Regex("""skullking-\d{4}-\d{2}-\d{2}\.json""")
+
+/** The time is missing in the names written up to version 1.9.0. */
+private val BACKUP_NAME = Regex("""skullking-\d{4}-\d{2}-\d{2}(-\d{6})?\.json""")
+private val TIME = DateTimeFormatter.ofPattern("HHmmss")
 
 /**
  * A backup is due when the feature is on and the last one is missing, failed or more than a day old ([now] and
@@ -122,21 +143,21 @@ internal fun isBackupDue(settings: AppSettings, now: Long): Boolean {
 }
 
 /**
- * Files to delete around the backup of [today]: [replaced] holds the files of the same day (overwritten by the new
- * one), [obsolete] the oldest ones beyond the [KEPT_BACKUPS] kept with the new one. [T] identifies a file (a
- * document URI in the app).
+ * Files to delete once the new backup is written: [replaced] holds the files of the same day, [obsolete] the oldest
+ * ones beyond the [KEPT_BACKUPS] kept with the new one. [T] identifies a file (a document URI in the app).
  */
 internal data class BackupRotation<T>(val fileName: String, val replaced: List<T>, val obsolete: List<T>)
 
-/** Plans the rotation from the backups already in the folder: (identifier, display name), in any order. */
-internal fun <T> planBackupRotation(existing: List<Pair<T, String>>, today: LocalDate): BackupRotation<T> {
-    val name = "$PREFIX$today.json"
+/**
+ * Plans the rotation from the backups already in the folder: (identifier, display name), in any order. The name holds
+ * the time [now], so that the new file and the previous one of the day can exist together for a moment.
+ */
+internal fun <T> planBackupRotation(existing: List<Pair<T, String>>, now: LocalDateTime): BackupRotation<T> {
+    val day = "$PREFIX${now.toLocalDate()}"
+    val (sameDay, others) = existing.partition { it.second.startsWith(day) }
     return BackupRotation(
-        fileName = name,
-        replaced = existing.filter { it.second == name }.map { it.first },
-        obsolete = existing.filter { it.second != name }
-            .sortedByDescending { it.second }
-            .drop(KEPT_BACKUPS - 1)
-            .map { it.first },
+        fileName = "$day-${now.format(TIME)}.json",
+        replaced = sameDay.map { it.first },
+        obsolete = others.sortedByDescending { it.second }.drop(KEPT_BACKUPS - 1).map { it.first },
     )
 }
