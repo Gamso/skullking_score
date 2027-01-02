@@ -17,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -82,11 +81,15 @@ class SmokeTest {
         expect(hasText(text(R.string.end_winner, other)))
     }
 
-    /** Back to the home screen, whatever the depth of the current screen. */
+    /**
+     * Back to the home screen, whatever the depth of the current screen. Goes through the activity instead of
+     * `Espresso.pressBack()`, which fails when the emulator window has no focus. It does not close a dialog, which
+     * has its own window: none may be open.
+     */
     private fun backHome() {
         repeat(MAX_BACK) {
             if (rule.onAllNodesWithText(text(R.string.home_history)).fetchSemanticsNodes().isNotEmpty()) return
-            Espresso.pressBack()
+            rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
             rule.waitForIdle()
         }
     }
