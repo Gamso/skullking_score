@@ -270,7 +270,7 @@ class DomainTest {
         assertEquals(2, tomStats.roundsPlayed)
         assertEquals(2, tomStats.bidsSucceeded)
         assertEquals(1.0, tomStats.zeroBidSuccessRate)
-        assertEquals(20, tomStats.bonusPoints[com.gamso.skullkingscore.core.BonusType.BLACK_14])
+        assertEquals(20.0, tomStats.bonusPoints[com.gamso.skullkingscore.core.BonusType.BLACK_14])
         val leaDuel = stats.first { it.player.id == lea.id }.headToHead.first { it.opponent.id == tom.id }
         assertEquals(0, leaDuel.wins)
         assertEquals(1, leaDuel.losses)

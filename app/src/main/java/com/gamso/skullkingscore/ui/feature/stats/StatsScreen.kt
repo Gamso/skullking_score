@@ -635,7 +635,7 @@ private fun ExpandedStats(stats: PlayerStats, locale: java.util.Locale) {
     )
 
     SectionTitle(stringResource(R.string.stats_bonus_title))
-    val bonus = stats.bonusPoints.filterValues { it != 0 }
+    val bonus = stats.bonusPoints.filterValues { it != 0.0 }
     if (bonus.isEmpty()) {
         Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
