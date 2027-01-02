@@ -146,6 +146,29 @@ class DataLayerTest {
         assertEquals(0, round.entry(ids[0])?.tricks)
     }
 
+    @Test
+    fun theEventsOfADeletedTrickAreCancelledThenBroughtBack() = runBlocking {
+        val env = env()
+        val ana = env.players.createPlayer("Ana")
+        val bob = env.players.createPlayer("Bob")
+        val gameId = env.games.createGame(listOf(ana, bob), ScoringMode.CLASSIC, emptySet())
+        val roundId = env.start(gameId, 2)
+        val draft = TrickDraft(winnerId = ana)
+        val chests = listOf(bob to setOf(SeaMonster.KRAKEN))
+        val ids = env.edit.recordTrick(gameId, roundId, 1, draft, lootPlayerIds = listOf(bob), chests = chests)
+
+        env.edit.deleteLastTrick(gameId, roundId)
+        var round = checkNotNull(env.games.getGame(gameId)).rounds.single()
+        assertTrue(round.activeLoots.isEmpty())
+        assertTrue(round.activeCaptures.isEmpty())
+
+        env.edit.restoreTrick(gameId, roundId, 1, draft, ids)
+        round = checkNotNull(env.games.getGame(gameId)).rounds.single()
+        assertEquals(ids.lootIds, round.activeLoots.map { it.id })
+        assertEquals(ana, round.activeLoots.single().trickWinnerId)
+        assertEquals(ids.captureIds, round.activeCaptures.map { it.id })
+    }
+
     /** Trick, events, entries and scores in one Room transaction, then undone with its events. */
     @Test
     fun aTrickRecordedWithItsEventsIsUndoneWithThem() = runBlocking {

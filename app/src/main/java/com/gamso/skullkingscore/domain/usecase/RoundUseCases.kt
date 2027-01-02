@@ -230,10 +230,23 @@ class EditRoundUseCase @Inject constructor(
             syncFromTricks(gameId, roundId, tricksBefore)
         }
 
-    /** Cancels the last trick entered. */
+    /**
+     * Undoes [deleteLastTrick]: records the trick again and brings back the [events] cancelled with it, under the
+     * same identifiers, so that the earlier undo entries still apply to them. One transaction.
+     */
+    suspend fun restoreTrick(gameId: Long, roundId: Long, number: Int, draft: TrickDraft, events: TrickEventIds) =
+        write<Unit>(gameId) {
+            events.lootIds.forEach { games.cancelLoot(it, cancelled = false) }
+            events.captureIds.forEach { games.cancelDavyJones(it, cancelled = false) }
+            recordTrick(gameId, roundId, number, draft)
+        }
+
+    /** Deletes the last trick entered, and cancels the events played in it. */
     suspend fun deleteLastTrick(gameId: Long, roundId: Long) = write(gameId) {
         val round = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId } ?: return@write
         val last = round.tricks.lastOrNull() ?: return@write
+        round.activeLoots.filter { it.trickNumber == last.number }.forEach { games.cancelLoot(it.id) }
+        round.activeCaptures.filter { it.trickNumber == last.number }.forEach { games.cancelDavyJones(it.id) }
         games.deleteTrick(roundId, last.number)
         games.setLootWinner(roundId, last.number, null)
         syncFromTricks(gameId, roundId, round.tricks)
