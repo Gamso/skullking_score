@@ -91,6 +91,10 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
     var scoreWrites = 0
         private set
 
+    /** Scores given to the last [updateScores] call. */
+    var lastScoreUpdates: List<ScoreUpdate> = emptyList()
+        private set
+
     /** Makes [updateRound] throw, to simulate an interruption in the middle of a write. */
     var failOnUpdateRound = false
 
@@ -289,6 +293,7 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
 
     override suspend fun updateScores(scores: List<ScoreUpdate>) = write { raw ->
         scoreWrites++
+        lastScoreUpdates = scores
         raw.copy(
             playerRounds = raw.playerRounds.map { entry ->
                 scores.firstOrNull { it.roundId == entry.roundId && it.playerId == entry.playerId }

@@ -273,6 +273,7 @@ class GameRepositoryImpl @Inject constructor(
         gameDao.cancelCapture(captureId, System.currentTimeMillis().takeIf { cancelled })
 
     override suspend fun updateScores(scores: List<ScoreUpdate>) {
+        if (scores.isEmpty()) return
         database.withWriteTransaction {
             scores.forEach { gameDao.updateScore(it.roundId, it.playerId, it.score) }
         }

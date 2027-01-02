@@ -22,15 +22,15 @@ import com.gamso.skullkingscore.domain.scoring.PlayerTrickTotals
 import com.gamso.skullkingscore.domain.scoring.TrickAggregator
 import javax.inject.Inject
 
-/** Recomputes the whole game and updates the cached score of each player and round. */
+/** Recomputes the whole game and updates the cached scores that changed. */
 class RecalculateScoresUseCase @Inject constructor(private val games: GameRepository) {
     suspend operator fun invoke(gameId: Long) {
         val details = games.getGame(gameId) ?: return
         val scored = GameScoreCalculator.calculate(details)
         val updates = scored.rounds.flatMap { round ->
-            round.breakdowns.map { (playerId, breakdown) ->
-                ScoreUpdate(round.round.id, playerId, breakdown.total)
-            }
+            round.breakdowns
+                .filter { (playerId, breakdown) -> round.details.entry(playerId)?.score != breakdown.total }
+                .map { (playerId, breakdown) -> ScoreUpdate(round.round.id, playerId, breakdown.total) }
         }
         games.updateScores(updates)
     }
