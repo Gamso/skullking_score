@@ -97,6 +97,19 @@ class EditRoundUseCase @Inject constructor(
         write(gameId) { games.updateRound(roundId, transform) }
 
     /**
+     * Puts back a bid made during the bids (undo / redo). The number of cards may have been lowered since: the bid
+     * never goes above it.
+     */
+    suspend fun restoreBid(gameId: Long, roundId: Long, playerId: Long, bid: Int, finalBid: Int?) =
+        write<Unit>(gameId) {
+            val cards = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId }?.round?.cardsDealt
+                ?: return@write
+            games.updateEntry(roundId, playerId) {
+                it.copy(bid = bid.coerceAtMost(cards), finalBid = finalBid?.coerceAtMost(cards))
+            }
+        }
+
+    /**
      * Adds [step] to the number of cards of a round, during the bids, when it was wrong or the players change
      * their mind. Kept between 1 and the maximum. A bid now above the number of cards is brought back to it.
      * The step is applied to the stored value: a second tap made before the screen is refreshed still counts.

@@ -93,6 +93,21 @@ class BidsViewModelTest {
     }
 
     @Test
+    fun anUndoneBidNeverGoesAboveTheCardsLoweredSince() = runTest {
+        val viewModel = viewModel()
+        repeat(3) { viewModel.stepCards(1) }
+        repeat(5) { viewModel.stepBid(ann, 1) }
+        repeat(3) { viewModel.stepCards(-1) }
+        assertEquals(2, bid(viewModel, ann))
+
+        viewModel.undoRedo.undo()
+        assertEquals(2, bid(viewModel, ann))
+
+        viewModel.undoRedo.redo()
+        assertEquals(2, bid(viewModel, ann))
+    }
+
+    @Test
     fun theCannonballCanBeUndone() = runTest {
         val viewModel = viewModel()
 
