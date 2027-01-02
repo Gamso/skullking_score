@@ -226,7 +226,10 @@ class SetupViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
 
-    fun addPlayer(player: Player) = input.update { it.copy(selectedIds = it.selectedIds + player.id) }
+    /** A second tap made before the screen is refreshed adds nothing: a player is seated only once. */
+    fun addPlayer(player: Player) = input.update {
+        if (player.id in it.selectedIds) it else it.copy(selectedIds = it.selectedIds + player.id)
+    }
 
     fun removePlayer(player: Player) = input.update { it.copy(selectedIds = it.selectedIds - player.id) }
 

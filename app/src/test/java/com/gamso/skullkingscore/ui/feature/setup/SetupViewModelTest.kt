@@ -58,4 +58,19 @@ class SetupViewModelTest {
         assertEquals(1, games.createdGames)
         assertTrue(viewModel.state.value.starting)
     }
+
+    @Test
+    fun aSecondTapOnAPlayerDoesNotSeatThemTwice() = runTest {
+        val viewModel = SetupViewModel(
+            SavedStateHandle(),
+            FakePlayerRepository(players),
+            FakeGameRepository(players),
+            FakeSettingsRepository(),
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+
+        repeat(2) { viewModel.addPlayer(players.first()) }
+
+        assertEquals(listOf(1L), viewModel.state.value.selected.map { it.id })
+    }
 }
