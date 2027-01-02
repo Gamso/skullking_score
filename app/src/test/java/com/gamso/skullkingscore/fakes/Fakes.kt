@@ -91,6 +91,10 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
     var scoreWrites = 0
         private set
 
+    /** Scores given to the last [updateScores] call. */
+    var lastScoreUpdates: List<ScoreUpdate> = emptyList()
+        private set
+
     /** Makes [updateRound] throw, to simulate an interruption in the middle of a write. */
     var failOnUpdateRound = false
 
@@ -277,16 +281,19 @@ class FakeGameRepository(players: List<Player> = emptyList()) : GameRepository {
         raw.copy(captures = raw.captures + capture) to id
     }
 
-    override suspend fun cancelLoot(lootId: Long) = write { raw ->
-        raw.copy(loots = raw.loots.map { if (it.id == lootId) it.copy(cancelledAt = 1) else it }) to Unit
+    override suspend fun cancelLoot(lootId: Long, cancelled: Boolean) = write { raw ->
+        val at = 1L.takeIf { cancelled }
+        raw.copy(loots = raw.loots.map { if (it.id == lootId) it.copy(cancelledAt = at) else it }) to Unit
     }
 
-    override suspend fun cancelDavyJones(captureId: Long) = write { raw ->
-        raw.copy(captures = raw.captures.map { if (it.id == captureId) it.copy(cancelledAt = 1) else it }) to Unit
+    override suspend fun cancelDavyJones(captureId: Long, cancelled: Boolean) = write { raw ->
+        val at = 1L.takeIf { cancelled }
+        raw.copy(captures = raw.captures.map { if (it.id == captureId) it.copy(cancelledAt = at) else it }) to Unit
     }
 
     override suspend fun updateScores(scores: List<ScoreUpdate>) = write { raw ->
         scoreWrites++
+        lastScoreUpdates = scores
         raw.copy(
             playerRounds = raw.playerRounds.map { entry ->
                 scores.firstOrNull { it.roundId == entry.roundId && it.playerId == entry.playerId }

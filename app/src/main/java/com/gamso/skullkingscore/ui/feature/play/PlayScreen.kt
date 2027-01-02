@@ -170,15 +170,20 @@ class PlayViewModel @Inject constructor(
     }
 
     fun deleteLastTrick() {
-        val last = state.value?.round?.details?.tricks?.lastOrNull() ?: return
+        val details = state.value?.round?.details ?: return
+        val last = details.tricks.lastOrNull() ?: return
         val draft = last.toDraft()
+        val events = TrickEventIds(
+            lootIds = details.activeLoots.filter { it.trickNumber == last.number }.map { it.id },
+            captureIds = details.activeCaptures.filter { it.trickNumber == last.number }.map { it.id },
+        )
         viewModelScope.launch {
             edit.deleteLastTrick(gameId, roundId)
             undoRedo.record(
                 UndoAction(
                     UndoKind.TRICK_DELETED,
                     last.number.toString(),
-                    undo = { edit.recordTrick(gameId, roundId, last.number, draft) },
+                    undo = { edit.restoreTrick(gameId, roundId, last.number, draft, events) },
                     redo = { edit.deleteLastTrick(gameId, roundId) },
                 ),
             )

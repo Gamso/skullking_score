@@ -132,7 +132,7 @@ class CardStatsTest {
     fun capturedBonusesAndTheirPointsAreSummed() {
         val s = stats(sampleGame())
         assertEquals(1, s.captures[BonusType.BLACK_14]?.count)
-        assertEquals(20, s.captures[BonusType.BLACK_14]?.points)
+        assertEquals(20.0, s.captures[BonusType.BLACK_14]?.points)
         assertTrue(s.playerRoundsWithBonus >= 1)
         assertEquals(6, s.playerRounds)
         assertTrue(s.bonusPoints >= 20)

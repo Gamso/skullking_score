@@ -75,13 +75,16 @@ fun EndGameScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val winners = ranking.filter { it.rank == 1 }
-            val separator = stringResource(R.string.end_winners_separator)
-            Text(
-                stringResource(R.string.end_winner, winners.joinToString(separator) { it.player.name }),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
+            // Finished before its first scored round: everybody has 0, nobody won.
+            if (scored.rounds.any { it.isScored }) {
+                val winners = ranking.filter { it.rank == 1 }
+                val separator = stringResource(R.string.end_winners_separator)
+                Text(
+                    stringResource(R.string.end_winner, winners.joinToString(separator) { it.player.name }),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             ranking.forEach { RankRow(it) }
         }
     }

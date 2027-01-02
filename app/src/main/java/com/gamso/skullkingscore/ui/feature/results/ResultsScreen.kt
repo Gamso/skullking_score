@@ -475,16 +475,10 @@ private fun PlayerPage(
     }
 
     SectionTitle(stringResource(R.string.results_bonus_title))
-    if (breakdown.bonusDiscarded) {
-        Text(
-            stringResource(R.string.results_bonus_ignored),
-            style = MaterialTheme.typography.bodySmall,
-            color = ScoreNegative,
-        )
-    }
-    // Bonus entered on a missed bid: kept but greyed out, counted as 0.
+    MissedBonusNote(breakdown)
+    // Bonus entered on a missed bid: kept but greyed out when it counts as 0.
     Column(
-        modifier = Modifier.alpha(if (failed) 0.5f else 1f),
+        modifier = Modifier.alpha(if (failed && breakdown.bonusApplied == 0.0) 0.5f else 1f),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         BonusCounterList(
@@ -522,6 +516,22 @@ private fun PlayerPage(
             )
         }
     }
+}
+
+/** What a missed bid leaves of the bonuses entered: nothing, or half of them (Rascal scoring, missed by one). */
+@Composable
+private fun MissedBonusNote(breakdown: ScoreBreakdown) {
+    if (!breakdown.bonusDiscarded) return
+    val halved = breakdown.bonusApplied != 0.0
+    Text(
+        text = if (halved) {
+            stringResource(R.string.detail_bonus_halved) + " " + formatPoints(breakdown.bonusApplied)
+        } else {
+            stringResource(R.string.results_bonus_ignored)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = if (halved) MaterialTheme.colorScheme.onSurfaceVariant else ScoreNegative,
+    )
 }
 
 /** Small label above a compact counter (sending its step): two of them fit on one line. */

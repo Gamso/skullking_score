@@ -35,6 +35,8 @@ import com.gamso.skullkingscore.domain.repository.NameConflict
 import com.gamso.skullkingscore.domain.usecase.RecalculateScoresUseCase
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Singleton
 class BackupRepositoryImpl @Inject constructor(
@@ -44,7 +46,11 @@ class BackupRepositoryImpl @Inject constructor(
     private val recalculateScores: RecalculateScoresUseCase,
 ) : BackupRepository {
 
-    override suspend fun exportJson(games: List<GameDetails>): String = BackupCodec.encode(games)
+    // A long history takes a while to convert: never on the main thread, whatever the caller.
+    override suspend fun exportJson(games: List<GameDetails>): String =
+        withContext(Dispatchers.Default) { BackupCodec.encode(games) }
+
+    private suspend fun decode(json: String): BackupDto = withContext(Dispatchers.Default) { BackupCodec.decode(json) }
 
     /** Games of the file not yet on the device, the only ones imported. */
     private suspend fun newGames(dto: BackupDto): List<GameDto> {
@@ -59,7 +65,7 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     override suspend fun previewImport(json: String): ImportPreview {
-        val dto = BackupCodec.decode(json)
+        val dto = decode(json)
         val newGames = newGames(dto)
         val local = playerDao.getAll()
         val knownPlayers = local.map { it.uuid }.toSet()
@@ -116,9 +122,8 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     override suspend fun importJson(json: String, options: ImportOptions): ImportResult {
-        val dto = BackupCodec.decode(json)
-        val importedGameIds = mutableListOf<Long>()
-        val result: ImportResult = try {
+        val dto = decode(json)
+        return try {
             database.withWriteTransaction {
                 // Games already on the device are skipped, and only the players of the others are resolved:
                 // no orphan profiles.
@@ -234,7 +239,8 @@ class BackupRepositoryImpl @Inject constructor(
                             )
                         }
                     }
-                    importedGameIds += gameId
+                    // The cached scores of the file are not trusted: recomputed with the rules of this version.
+                    recalculateScores(gameId)
                 }
                 ImportResult(
                     importedGames = chosen.size,
@@ -250,9 +256,6 @@ class BackupRepositoryImpl @Inject constructor(
             // Constraint not caught by the checks above: rolled back as well.
             throw InvalidBackupException("Invalid backup: ${e.message}", e)
         }
-        // The cached scores of the file are not trusted: recomputed with the rules of this version.
-        importedGameIds.forEach { recalculateScores(it) }
-        return result
     }
 
     /**

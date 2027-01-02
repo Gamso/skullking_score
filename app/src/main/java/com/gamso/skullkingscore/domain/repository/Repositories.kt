@@ -82,9 +82,11 @@ interface GameRepository {
     /** Returns the identifier of the new capture. */
     suspend fun addDavyJones(roundId: Long, playerId: Long, creatures: Set<SeaMonster>, trickNumber: Int? = null): Long
 
-    suspend fun cancelLoot(lootId: Long)
+    /** Cancels a Loot, or brings it back when [cancelled] is false (undo). */
+    suspend fun cancelLoot(lootId: Long, cancelled: Boolean = true)
 
-    suspend fun cancelDavyJones(captureId: Long)
+    /** Cancels a Davy Jones' Locker, or brings it back when [cancelled] is false (undo). */
+    suspend fun cancelDavyJones(captureId: Long, cancelled: Boolean = true)
 
     suspend fun updateScores(scores: List<ScoreUpdate>)
 

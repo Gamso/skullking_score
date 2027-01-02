@@ -15,6 +15,7 @@ import com.gamso.skullkingscore.data.local.SkullKingDatabase
 import com.gamso.skullkingscore.data.repository.GameRepositoryImpl
 import com.gamso.skullkingscore.data.repository.PlayerRepositoryImpl
 import com.gamso.skullkingscore.data.settings.SettingsRepositoryImpl
+import com.gamso.skullkingscore.domain.model.GameDetails
 import com.gamso.skullkingscore.domain.model.GameStatus
 import com.gamso.skullkingscore.domain.model.RoundPhase
 import com.gamso.skullkingscore.domain.model.TrickDraft
@@ -29,10 +30,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+
+private const val OBSERVE_TIMEOUT = 5_000L
 
 /** Real database, repositories and use cases on an in-memory Room database. */
 @RunWith(AndroidJUnit4::class)
@@ -136,6 +144,31 @@ class DataLayerTest {
         assertEquals(80.0, entry.score)
     }
 
+    /** The observers receive one state per entry, with the trick, the entries and the scores together. */
+    @Test
+    fun anEntryIsObservedOnceAndAsAWhole() = runBlocking {
+        val env = env()
+        val ana = env.players.createPlayer("Ana")
+        val bob = env.players.createPlayer("Bob")
+        val gameId = env.games.createGame(listOf(ana, bob), ScoringMode.CLASSIC, emptySet())
+        val roundId = env.start(gameId, 5)
+        val seen = Channel<GameDetails>(Channel.UNLIMITED)
+        val observer = launch(Dispatchers.Default) {
+            env.games.observeGame(gameId).filterNotNull().collect { seen.send(it) }
+        }
+        assertTrue(withTimeout(OBSERVE_TIMEOUT) { seen.receive() }.rounds.single().tricks.isEmpty())
+
+        (1..5).forEach { number ->
+            env.edit.recordTrick(gameId, roundId, number, TrickDraft(winnerId = ana))
+            val round = withTimeout(OBSERVE_TIMEOUT) { seen.receive() }.rounds.single()
+            assertEquals(number, round.tricks.size)
+            assertEquals(number, round.entry(ana)?.tricks)
+            // Ana bid 0 with 5 cards: -50 from her first trick.
+            assertEquals(-50.0, round.entry(ana)?.score)
+        }
+        observer.cancel()
+    }
+
     @Test
     fun deletingTheLastTrickClearsTheRoundResults() = runBlocking {
         val env = env()
@@ -144,6 +177,29 @@ class DataLayerTest {
         val round = checkNotNull(env.games.getGame(gameId)).rounds.single()
         assertTrue(round.tricks.isEmpty())
         assertEquals(0, round.entry(ids[0])?.tricks)
+    }
+
+    @Test
+    fun theEventsOfADeletedTrickAreCancelledThenBroughtBack() = runBlocking {
+        val env = env()
+        val ana = env.players.createPlayer("Ana")
+        val bob = env.players.createPlayer("Bob")
+        val gameId = env.games.createGame(listOf(ana, bob), ScoringMode.CLASSIC, emptySet())
+        val roundId = env.start(gameId, 2)
+        val draft = TrickDraft(winnerId = ana)
+        val chests = listOf(bob to setOf(SeaMonster.KRAKEN))
+        val ids = env.edit.recordTrick(gameId, roundId, 1, draft, lootPlayerIds = listOf(bob), chests = chests)
+
+        env.edit.deleteLastTrick(gameId, roundId)
+        var round = checkNotNull(env.games.getGame(gameId)).rounds.single()
+        assertTrue(round.activeLoots.isEmpty())
+        assertTrue(round.activeCaptures.isEmpty())
+
+        env.edit.restoreTrick(gameId, roundId, 1, draft, ids)
+        round = checkNotNull(env.games.getGame(gameId)).rounds.single()
+        assertEquals(ids.lootIds, round.activeLoots.map { it.id })
+        assertEquals(ana, round.activeLoots.single().trickWinnerId)
+        assertEquals(ids.captureIds, round.activeCaptures.map { it.id })
     }
 
     /** Trick, events, entries and scores in one Room transaction, then undone with its events. */

@@ -22,15 +22,15 @@ import com.gamso.skullkingscore.domain.scoring.PlayerTrickTotals
 import com.gamso.skullkingscore.domain.scoring.TrickAggregator
 import javax.inject.Inject
 
-/** Recomputes the whole game and updates the cached score of each player and round. */
+/** Recomputes the whole game and updates the cached scores that changed. */
 class RecalculateScoresUseCase @Inject constructor(private val games: GameRepository) {
     suspend operator fun invoke(gameId: Long) {
         val details = games.getGame(gameId) ?: return
         val scored = GameScoreCalculator.calculate(details)
         val updates = scored.rounds.flatMap { round ->
-            round.breakdowns.map { (playerId, breakdown) ->
-                ScoreUpdate(round.round.id, playerId, breakdown.total)
-            }
+            round.breakdowns
+                .filter { (playerId, breakdown) -> round.details.entry(playerId)?.score != breakdown.total }
+                .map { (playerId, breakdown) -> ScoreUpdate(round.round.id, playerId, breakdown.total) }
         }
         games.updateScores(updates)
     }
@@ -230,10 +230,23 @@ class EditRoundUseCase @Inject constructor(
             syncFromTricks(gameId, roundId, tricksBefore)
         }
 
-    /** Cancels the last trick entered. */
+    /**
+     * Undoes [deleteLastTrick]: records the trick again and brings back the [events] cancelled with it, under the
+     * same identifiers, so that the earlier undo entries still apply to them. One transaction.
+     */
+    suspend fun restoreTrick(gameId: Long, roundId: Long, number: Int, draft: TrickDraft, events: TrickEventIds) =
+        write<Unit>(gameId) {
+            events.lootIds.forEach { games.cancelLoot(it, cancelled = false) }
+            events.captureIds.forEach { games.cancelDavyJones(it, cancelled = false) }
+            recordTrick(gameId, roundId, number, draft)
+        }
+
+    /** Deletes the last trick entered, and cancels the events played in it. */
     suspend fun deleteLastTrick(gameId: Long, roundId: Long) = write(gameId) {
         val round = games.getGame(gameId)?.rounds?.firstOrNull { it.round.id == roundId } ?: return@write
         val last = round.tricks.lastOrNull() ?: return@write
+        round.activeLoots.filter { it.trickNumber == last.number }.forEach { games.cancelLoot(it.id) }
+        round.activeCaptures.filter { it.trickNumber == last.number }.forEach { games.cancelDavyJones(it.id) }
         games.deleteTrick(roundId, last.number)
         games.setLootWinner(roundId, last.number, null)
         syncFromTricks(gameId, roundId, round.tricks)

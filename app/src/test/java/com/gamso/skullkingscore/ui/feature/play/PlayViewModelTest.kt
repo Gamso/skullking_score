@@ -121,6 +121,27 @@ class PlayViewModelTest {
     }
 
     @Test
+    fun theEventsOfADeletedTrickLeaveAndComeBackWithIt() = runTest {
+        val viewModel = viewModel()
+        val events = TrickEvents(lootPlayerIds = listOf(bob), chests = listOf(bob to setOf(SeaMonster.KRAKEN)))
+        viewModel.recordTrick(1, TrickDraft(winnerId = ann), events)
+
+        viewModel.deleteLastTrick()
+        assertTrue(viewModel.round().activeLoots.isEmpty())
+        assertTrue(viewModel.round().activeCaptures.isEmpty())
+
+        viewModel.undoRedo.undo()
+        assertEquals(ann, viewModel.round().activeLoots.single().trickWinnerId)
+        assertEquals(1, viewModel.round().activeCaptures.size)
+
+        // The entry of the trick can still be undone, with the same events.
+        viewModel.undoRedo.undo()
+        assertTrue(viewModel.round().tricks.isEmpty())
+        assertTrue(viewModel.round().activeLoots.isEmpty())
+        assertTrue(viewModel.round().activeCaptures.isEmpty())
+    }
+
+    @Test
     fun validatingTheRoundScoresItAndClearsTheUndoHistory() = runTest {
         val viewModel = viewModel()
         viewModel.recordTrick(1, TrickDraft(winnerId = ann))

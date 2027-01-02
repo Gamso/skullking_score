@@ -32,13 +32,10 @@ interface GameDao {
     @Query("SELECT * FROM games ORDER BY startedAt DESC")
     fun observeGames(): Flow<List<GameEntity>>
 
-    @Query("SELECT * FROM games WHERE id = :gameId")
-    fun observeGame(gameId: Long): Flow<GameEntity?>
-
     @Query("SELECT * FROM games WHERE status = 'IN_PROGRESS' ORDER BY startedAt DESC LIMIT 1")
     fun observeInProgress(): Flow<GameEntity?>
 
-    @Query("SELECT * FROM games")
+    @Query("SELECT * FROM games ORDER BY startedAt DESC")
     suspend fun getAllGames(): List<GameEntity>
 
     @Query("SELECT * FROM games WHERE id = :gameId")
@@ -58,8 +55,8 @@ interface GameDao {
     @Query("SELECT * FROM game_players ORDER BY seat")
     fun observeAllGamePlayers(): Flow<List<GamePlayerEntity>>
 
-    @Query("SELECT * FROM game_players WHERE gameId = :gameId ORDER BY seat")
-    fun observeGamePlayers(gameId: Long): Flow<List<GamePlayerEntity>>
+    @Query("SELECT * FROM game_players ORDER BY seat")
+    suspend fun getAllGamePlayers(): List<GamePlayerEntity>
 
     @Query("SELECT * FROM game_players WHERE gameId = :gameId ORDER BY seat")
     suspend fun getGamePlayers(gameId: Long): List<GamePlayerEntity>
@@ -73,10 +70,10 @@ interface GameDao {
     // --- Manches ---
 
     @Query("SELECT * FROM rounds ORDER BY gameId, number")
-    fun observeAllRounds(): Flow<List<RoundEntity>>
+    suspend fun getAllRounds(): List<RoundEntity>
 
     @Query("SELECT * FROM rounds WHERE gameId = :gameId ORDER BY number")
-    fun observeRounds(gameId: Long): Flow<List<RoundEntity>>
+    suspend fun getRounds(gameId: Long): List<RoundEntity>
 
     @Query("SELECT * FROM rounds WHERE id = :roundId")
     suspend fun getRound(roundId: Long): RoundEntity?
@@ -90,12 +87,12 @@ interface GameDao {
     // --- Per-player entries ---
 
     @Query("SELECT * FROM player_rounds")
-    fun observeAllPlayerRounds(): Flow<List<PlayerRoundEntity>>
+    suspend fun getAllPlayerRounds(): List<PlayerRoundEntity>
 
     @Query(
         "SELECT pr.* FROM player_rounds pr INNER JOIN rounds r ON r.id = pr.roundId WHERE r.gameId = :gameId",
     )
-    fun observePlayerRounds(gameId: Long): Flow<List<PlayerRoundEntity>>
+    suspend fun getPlayerRounds(gameId: Long): List<PlayerRoundEntity>
 
     @Query("SELECT * FROM player_rounds WHERE roundId = :roundId AND playerId = :playerId")
     suspend fun getPlayerRound(roundId: Long, playerId: Long): PlayerRoundEntity?
@@ -112,45 +109,53 @@ interface GameDao {
     // --- Live events ---
 
     @Query("SELECT * FROM loot_links ORDER BY createdAt")
-    fun observeAllLoots(): Flow<List<LootLinkEntity>>
+    suspend fun getAllLoots(): List<LootLinkEntity>
 
     @Query(
         "SELECT l.* FROM loot_links l INNER JOIN rounds r ON r.id = l.roundId " +
             "WHERE r.gameId = :gameId ORDER BY l.createdAt",
     )
-    fun observeLoots(gameId: Long): Flow<List<LootLinkEntity>>
+    suspend fun getLoots(gameId: Long): List<LootLinkEntity>
 
     @Insert
     suspend fun insertLoot(loot: LootLinkEntity): Long
 
-    @Query("UPDATE loot_links SET cancelledAt = :cancelledAt WHERE id = :id AND cancelledAt IS NULL")
-    suspend fun cancelLoot(id: Long, cancelledAt: Long)
+    /** A Loot already cancelled keeps its time. [cancelledAt] `null` brings it back. */
+    @Query(
+        "UPDATE loot_links SET cancelledAt = :cancelledAt " +
+            "WHERE id = :id AND (cancelledAt IS NULL OR :cancelledAt IS NULL)",
+    )
+    suspend fun cancelLoot(id: Long, cancelledAt: Long?)
 
     @Query("SELECT * FROM davy_jones_captures ORDER BY createdAt")
-    fun observeAllCaptures(): Flow<List<DavyJonesCaptureEntity>>
+    suspend fun getAllCaptures(): List<DavyJonesCaptureEntity>
 
     @Query(
         "SELECT c.* FROM davy_jones_captures c INNER JOIN rounds r ON r.id = c.roundId " +
             "WHERE r.gameId = :gameId ORDER BY c.createdAt",
     )
-    fun observeCaptures(gameId: Long): Flow<List<DavyJonesCaptureEntity>>
+    suspend fun getCaptures(gameId: Long): List<DavyJonesCaptureEntity>
 
     @Insert
     suspend fun insertCapture(capture: DavyJonesCaptureEntity): Long
 
-    @Query("UPDATE davy_jones_captures SET cancelledAt = :cancelledAt WHERE id = :id AND cancelledAt IS NULL")
-    suspend fun cancelCapture(id: Long, cancelledAt: Long)
+    /** A capture already cancelled keeps its time. [cancelledAt] `null` brings it back. */
+    @Query(
+        "UPDATE davy_jones_captures SET cancelledAt = :cancelledAt " +
+            "WHERE id = :id AND (cancelledAt IS NULL OR :cancelledAt IS NULL)",
+    )
+    suspend fun cancelCapture(id: Long, cancelledAt: Long?)
 
     // --- Tricks ---
 
     @Query("SELECT * FROM tricks ORDER BY roundId, number")
-    fun observeAllTricks(): Flow<List<TrickEntity>>
+    suspend fun getAllTricks(): List<TrickEntity>
 
     @Query(
         "SELECT t.* FROM tricks t INNER JOIN rounds r ON r.id = t.roundId " +
             "WHERE r.gameId = :gameId ORDER BY t.roundId, t.number",
     )
-    fun observeTricks(gameId: Long): Flow<List<TrickEntity>>
+    suspend fun getTricks(gameId: Long): List<TrickEntity>
 
     @Query("SELECT * FROM tricks WHERE roundId = :roundId AND number = :number")
     suspend fun getTrick(roundId: Long, number: Int): TrickEntity?
